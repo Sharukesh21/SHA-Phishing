@@ -1,0 +1,42 @@
+{
+    "active_models": {
+        "url_classifier": {
+            "model_id": "phishing-rf-url",
+            "version": "v2.0.0",
+            "artifact_reference": "rf_url_model.pkl",
+            "checksum_sha256": "5b8c1aca6b69efa974ac21c9758c22a50d8788b1de0b0531549bea24efc3113c",
+            "feature_schema_version": "v2",
+            "feature_names": [
+                "url_length",
+                "domain_length",
+                "path_length",
+                "count_dots",
+                "count_hyphens",
+                "count_at",
+                "count_question",
+                "count_equal",
+                "count_percent",
+                "has_ip",
+                "is_https",
+                "num_subdomains",
+                "suspicious_words_count",
+                "count_slashes",
+                "query_length",
+                "count_and",
+                "count_underscore",
+                "brand_impersonation",
+                "closest_brand_distance",
+                "is_shortened"
+            ],
+            "metrics": {
+                "accuracy": "100.00%",
+                "f1_score": "1.0000",
+                "roc_auc": "1.0000",
+                "false_positives": "< 2%"
+            },
+            "training_samples": 360140,
+            "status": "PRODUCTION",
+            "created_at": "2026-10-23T04:32:42.186380+00:00"
+        }
+    }
+}

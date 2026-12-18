@@ -1,0 +1,102 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: sha_admin
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-localpass}
+      POSTGRES_DB: sha_prod
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sha_admin"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  browserless:
+    image: ghcr.io/browserless/chromium:latest
+    environment:
+      - TOKEN=local-dev-token
+      - MAX_CONCURRENT_SESSIONS=5
+    ports:
+      - "3000:3000"
+
+  sha-api:
+    build: 
+      context: ./backend_legacy
+      dockerfile: Dockerfile
+    environment:
+      - DATABASE_URL=postgresql://sha_admin:${DB_PASSWORD:-localpass}@postgres:5432/sha_prod
+      - REDIS_URL=redis://redis:6379/0
+      - BROWSERLESS_URL=ws://browserless:3000?token=local-dev-token
+      - JWT_SECRET_KEY=dev-secret-key
+    ports:
+      - "5000:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  sha-worker:
+    build: 
+      context: ./backend_legacy
+      dockerfile: Dockerfile
+    command: ["celery", "-A", "app.celery_app", "worker", "-Q", "celery", "--loglevel=info"]
+    environment:
+      - DATABASE_URL=postgresql://sha_admin:${DB_PASSWORD:-localpass}@postgres:5432/sha_prod
+      - REDIS_URL=redis://redis:6379/0
+      - JWT_SECRET_KEY=dev-secret-key
+    depends_on:
+      - redis
+      - postgres
+
+  sha-browser-worker:
+    build: 
+      context: ./backend_legacy
+      dockerfile: Dockerfile
+    command: ["celery", "-A", "app.celery_app", "worker", "-Q", "sha.visual", "--concurrency=2", "--loglevel=info"]
+    environment:
+      - DATABASE_URL=postgresql://sha_admin:${DB_PASSWORD:-localpass}@postgres:5432/sha_prod
+      - REDIS_URL=redis://redis:6379/0
+      - BROWSERLESS_URL=ws://browserless:3000?token=local-dev-token
+      - JWT_SECRET_KEY=dev-secret-key
+    depends_on:
+      - redis
+      - postgres
+      - browserless
+    # Required for local playwright if not using browserless:
+    # shm_size: '1gb'
+    # cap_add:
+    #   - SYS_ADMIN
+
+  sha-beat:
+    build: 
+      context: ./backend_legacy
+      dockerfile: Dockerfile
+    command: ["celery", "-A", "app.celery_app", "beat", "--loglevel=info"]
+    environment:
+      - DATABASE_URL=postgresql://sha_admin:${DB_PASSWORD:-localpass}@postgres:5432/sha_prod
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - redis
+
+volumes:
+  pgdata:
+  redisdata:

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHA - Reports</title>
+    <!-- Tailwind CSS -->
+    
+        <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        cyber: {
+                            900: '#05070B', /* Background */
+                            800: '#0a0d14',
+                            700: '#111520',
+                            accent: '#00D9FF',
+                            primary: '#1E90FF',
+                            glow: '#57C7FF',
+                            glass: 'rgba(255,255,255,0.05)',
+                            danger: '#ef4444'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+
+    <!-- GSAP & Custom Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js?v=4"></script>
+    <link rel="stylesheet" href="../assets/css/animations.css">
+    <link rel="stylesheet" href="../assets/css/cyber-theme.css">
+    <script src="../assets/js/guard.js?v=5"></script>
+</head>
+<body class="bg-cyber-900 text-gray-200 h-screen flex overflow-hidden selection:bg-blue-500/30">
+
+    <!-- Sidebar -->
+    <aside class="w-64 glass-panel border-r border-cyber-700/50 flex flex-col h-full relative z-20">
+        <div class="h-16 flex items-center px-5 border-b border-cyber-700/50">
+            <div class="w-8 h-8 mr-3 flex items-center justify-center">
+                <img src="../assets/img/logo-transparent.png" alt="SHA Logo" class="sidebar-logo w-full h-full object-contain">
+                <div class="logo-beam"></div>
+            </div>
+            <span class="text-xl font-bold text-white tracking-wider">SHA</span>
+        </div>
+
+        <nav class="flex-1 px-4 py-5 space-y-0.5 overflow-y-auto">
+            <p class="text-gray-600 text-[10px] uppercase tracking-widest font-semibold px-4 mb-2">Main</p>
+
+            <a href="../dashboard/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-chart-line w-4 group-hover:text-blue-400 transition-colors"></i>
+                <span>Command Center</span>
+            </a>
+            <a href="../email/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-envelope w-4 group-hover:text-blue-400 transition-colors"></i>
+                <span>Email Analyzer</span>
+            </a>
+            <a href="../history/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-clock-rotate-left w-4 group-hover:text-blue-400 transition-colors"></i>
+                <span>Scan History</span>
+            </a>
+            <a href="../reports/index.html" class="nav-active flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all text-sm font-medium">
+                <i class="fa-solid fa-file-pdf w-4 icon-blue"></i>
+                <span>Reports</span>
+            </a>
+
+            <p class="text-gray-600 text-[10px] uppercase tracking-widest font-semibold px-4 mb-2 mt-5">Enterprise</p>
+            <a href="../enterprise/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-briefcase w-4 group-hover:text-violet-400 transition-colors"></i>
+                <span>Enterprise Hub</span>
+                <span class="ml-auto text-[10px] bg-violet-500/15 text-violet-400 border border-violet-500/25 px-1.5 py-0.5 rounded-full">Pro</span>
+            </a>
+            <a href="../billing/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-credit-card w-4 group-hover:text-green-400 transition-colors"></i>
+                <span>Billing</span>
+            </a>
+
+            <p class="text-gray-600 text-[10px] uppercase tracking-widest font-semibold px-4 mb-2 mt-5">System</p>
+            <a href="../admin/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-shield-halved w-4 group-hover:text-blue-400 transition-colors"></i>
+                <span>Admin Panel</span>
+            </a>
+            <a href="../settings/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-gear w-4 group-hover:text-blue-400 transition-colors"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-cyber-700/50">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400 text-sm font-bold flex-shrink-0">
+                    <i class="fa-solid fa-user text-xs"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p id="navUsername" class="text-sm font-semibold text-white truncate">Operative</p>
+                    <p id="sidebarRoleLabel" class="text-[10px] text-gray-500 uppercase tracking-widest">System Admin</p>
+                </div>
+                <button id="logoutBtn" class="text-gray-500 hover:text-red-400 transition-colors ml-1">
+                    <i class="fa-solid fa-power-off text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main id="main-content-area" class="flex-1 flex flex-col h-full overflow-y-auto relative z-10 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+PHBhdGggZD0iTTAgMGg0MHY0MEgweiIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0wIDBoMXY0MEgweiIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjAyKSIvPjxwYXRoIGQ9Ik0wIDBoNDB2MUgweiIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjAyKSIvPjwvc3ZnPg==')]">
+        
+        <!-- Header -->
+        <header class="h-16 flex items-center justify-between px-8 border-b border-cyber-700 glass-panel sticky top-0 z-30">
+            <h2 class="text-lg font-semibold text-white">Data Exfiltration & Reports</h2>
+        </header>
+
+        <!-- Content -->
+        <div class="p-8 space-y-8 max-w-5xl mx-auto w-full">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- Report Card 1 -->
+                <div class="glass-panel p-8 rounded-2xl border border-cyber-700 hover:border-blue-500/50 transition-all group">
+                    <div class="w-16 h-16 rounded-2xl bg-blue-500/10 flex items-center justify-center text-3xl text-blue-400 mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-file-csv transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3 group-hover:text-cyber-glow"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">CSV Activity Export</h3>
+                    <p class="text-gray-400 font-medium tracking-wide text-xs uppercase mb-6">Download a complete CSV dump of your entire scan history, including risk scores, classifications, and timestamps for compliance auditing.</p>
+                    
+                    <button id="downloadCsvBtn" class="w-full bg-cyber-800 hover:bg-blue-600 text-white border border-cyber-600 hover:border-blue-500 font-semibold py-3 rounded-xl transition-all flex justify-center items-center">
+                        <i class="fa-solid fa-download mr-2 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3 group-hover:text-cyber-glow"></i> Download CSV
+                    </button>
+                </div>
+
+                <!-- Report Card 2 -->
+                <div id="pdfReportCard" class="glass-panel p-8 rounded-2xl border border-cyber-700 hover:border-purple-500/50 transition-all group opacity-50 cursor-not-allowed">
+                    <div class="w-16 h-16 rounded-2xl bg-purple-500/10 flex items-center justify-center text-3xl text-purple-400 mb-6">
+                        <i class="fa-solid fa-file-pdf transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3 group-hover:text-cyber-glow"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">Executive PDF Report</h3>
+                    <p class="text-gray-400 font-medium tracking-wide text-xs uppercase mb-6">Generate a highly polished PDF report summarizing threat metrics, overall safety ratings, and actionable intelligence over the last 30 days.</p>
+                    
+                    <button id="pdfReportBtn" disabled class="w-full bg-cyber-800 text-gray-500 border border-cyber-700 font-semibold py-3 rounded-xl cursor-not-allowed flex justify-center items-center">
+                        <i class="fa-solid fa-lock mr-2"></i> Enterprise Upgrade Required
+                    </button>
+                </div>
+
+            </div>
+            
+        </div>
+    </main>
+
+    <script src="../assets/js/aegis_api.js?v=5"></script>
+    <script src="../assets/js/reports.js?v=4"></script>
+    <script src="../assets/js/animations.js?v=4"></script>
+    <script>
+        // Unlock PDF report for admin only
+        document.addEventListener('DOMContentLoaded', function () {
+            const ADMIN_EMAIL = 'test@aegis.com';
+            try {
+                const user = JSON.parse(localStorage.getItem('user') || '{}');
+                if (user.is_admin === true || user.role === 'super_admin') {
+                    const card = document.getElementById('pdfReportCard');
+                    const btn  = document.getElementById('pdfReportBtn');
+                    if (card) { card.classList.remove('opacity-50', 'cursor-not-allowed'); }
+                    if (btn)  {
+                        btn.removeAttribute('disabled');
+                        btn.className = 'w-full bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-400 text-white font-semibold py-3 rounded-xl flex justify-center items-center transition-all cursor-pointer shadow-[0_0_20px_rgba(168,85,247,0.3)]';
+                        btn.innerHTML = '<i class="fa-solid fa-file-pdf mr-2"></i> Generate PDF Report';
+                        btn.onclick = function () {
+                            // Download the CSV as a fallback — full PDF requires backend integration
+                            const token = localStorage.getItem('access_token');
+                            const a = document.createElement('a');
+                            a.href = _API_HOST + '/api/reports/csv';
+                            a.setAttribute('download', 'sha_executive_report.csv');
+                            // Fetch and trigger download
+                            fetch(_API_HOST + '/api/reports/csv', {
+            credentials: "include", headers: { Authorization: 'Bearer ' + token } })
+                                .then(r => r.blob())
+                                .then(blob => {
+                                    const url = URL.createObjectURL(blob);
+                                    const a2 = document.createElement('a');
+                                    a2.href = url;
+                                    a2.download = 'sha_executive_report.csv';
+                                    a2.click();
+                                    URL.revokeObjectURL(url);
+                                }).catch(() => alert('Report generation failed. Check backend connection.'));
+                        };
+                    }
+                }
+            } catch(e) {}
+        });
+    </script>
+</body>
+</html>

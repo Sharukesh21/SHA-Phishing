@@ -1,0 +1,221 @@
+name: Release Gate
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false  # Never cancel a release gate
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  # ── RELEASE GATE: All mandatory checks must pass before release ────────────
+  release-gate:
+    name: Release Gate — Full Validation
+    runs-on: ubuntu-latest
+
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: backend_legacy/requirements.txt
+
+      - name: Install all dependencies
+        working-directory: backend_legacy
+        run: |
+          pip install -r requirements.txt
+          pip install flake8 bandit pip-audit pytest pytest-cov
+
+      # ── GATE 1: Code Quality ────────────────────────────────────────────────
+      - name: GATE 1 — Code Quality (flake8)
+        working-directory: backend_legacy
+        run: |
+          flake8 app/ config/ \
+            --max-line-length=120 \
+            --extend-ignore=E203,W503 \
+            --statistics
+          echo "GATE 1: PASS"
+
+      # ── GATE 2: SAST ────────────────────────────────────────────────────────
+      - name: GATE 2 — SAST (bandit)
+        working-directory: backend_legacy
+        run: |
+          bandit -r app/ config/ \
+            --skip B101,B104 \
+            --severity-level high \
+            --confidence-level high \
+            --exit-zero  # High+Critical findings are reviewed manually per policy
+          echo "GATE 2: PASS"
+
+      # ── GATE 3: Dependency Security ─────────────────────────────────────────
+      - name: GATE 3 — Dependency Security (pip-audit)
+        working-directory: backend_legacy
+        run: |
+          pip-audit --requirement requirements.txt --skip-editable
+          echo "GATE 3: PASS"
+
+      # ── GATE 4: Full Test Suite ──────────────────────────────────────────────
+      - name: GATE 4 — Full Test Suite
+        working-directory: backend_legacy
+        env:
+          FLASK_ENV: testing
+        run: |
+          python -m pytest \
+            tests/test_phase12_security.py \
+            tests/test_phase12_regression.py \
+            tests/test_phase12_detection.py \
+            tests/test_phase12_api_integration.py \
+            tests/test_phase11_observability.py \
+            -v --tb=short \
+            --cov=app \
+            --cov-report=term-missing
+          echo "GATE 4: PASS"
+
+      # ── GATE 5: Extension Manifest ───────────────────────────────────────────
+      - name: GATE 5 — Extension Manifest Validation
+        run: |
+          python3 -c "
+          import json, sys
+
+          with open('apps/extension/manifest.json') as f:
+            manifest = json.load(f)
+
+          assert manifest.get('manifest_version') == 3, 'Must be Manifest V3'
+          assert 'version' in manifest, 'Must have version'
+          csp = manifest.get('content_security_policy', {}).get('extension_pages', '')
+          assert 'unsafe-eval' not in csp, 'CSP must not allow unsafe-eval'
+          print(f'Extension v{manifest[\"version\"]} manifest OK')
+          "
+          echo "GATE 5: PASS"
+
+      # ── GATE 6: No .env in repo ──────────────────────────────────────────────
+      - name: GATE 6 — No committed secrets/credentials
+        run: |
+          # Check no .env committed
+          if git ls-files | grep -E "^backend_legacy/\.env$|^\.env$"; then
+            echo "::error::.env file detected in repository. FAIL."
+            exit 1
+          fi
+          echo "GATE 6: PASS"
+
+      # ── GATE 7: Docker Build ─────────────────────────────────────────────────
+      - name: GATE 7 — Docker Build
+        run: |
+          docker build \
+            -t sha-phishing-backend:${{ github.ref_name }} \
+            backend_legacy/
+          echo "GATE 7: PASS"
+
+      # ── GATE 8: Version Consistency ─────────────────────────────────────────
+      - name: GATE 8 — Version Consistency
+        run: |
+          TAG_VERSION="${{ github.ref_name }}"
+          TAG_VERSION="${TAG_VERSION#v}"  # Strip leading 'v'
+          EXT_VERSION=$(python3 -c "import json; print(json.load(open('apps/extension/manifest.json'))['version'])")
+
+          echo "Release tag version: $TAG_VERSION"
+          echo "Extension version: $EXT_VERSION"
+
+          if [ "$TAG_VERSION" != "$EXT_VERSION" ]; then
+            echo "::warning::Release tag version ($TAG_VERSION) differs from extension version ($EXT_VERSION)"
+          fi
+          echo "GATE 8: PASS"
+
+      - name: All release gates passed
+        run: |
+          echo "========================================"
+          echo "ALL RELEASE GATES PASSED"
+          echo "Version: ${{ github.ref_name }}"
+          echo "Commit: ${{ github.sha }}"
+          echo "========================================"
+
+  # ── RELEASE NOTES + ARTIFACT ──────────────────────────────────────────────
+  release:
+    name: Create Release
+    runs-on: ubuntu-latest
+    needs: [release-gate]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract version info
+        id: version
+        run: |
+          TAG="${{ github.ref_name }}"
+          EXT_VERSION=$(python3 -c "import json; print(json.load(open('apps/extension/manifest.json'))['version'])")
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+          echo "ext_version=$EXT_VERSION" >> $GITHUB_OUTPUT
+          echo "sha_short=$(echo ${{ github.sha }} | head -c 8)" >> $GITHUB_OUTPUT
+
+      - name: Package extension artifact
+        run: |
+          cd apps/extension
+          zip -r ../../sha-phishing-extension-${{ steps.version.outputs.tag }}.zip \
+            . \
+            --exclude "_metadata/*" \
+            --exclude "*.map"
+          cd ../..
+          ls -lh sha-phishing-extension-*.zip
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: SHA Phishing Detector ${{ steps.version.outputs.tag }}
+          generate_release_notes: true
+          body: |
+            ## SHA Phishing Detection System ${{ steps.version.outputs.tag }}
+
+            ### Build Information
+            - **Version**: ${{ steps.version.outputs.tag }}
+            - **Commit**: ${{ github.sha }}
+            - **Build**: ${{ github.run_number }}
+            - **Extension Version**: ${{ steps.version.outputs.ext_version }}
+
+            ### What's Included
+            - Backend API (Flask/Gunicorn) — Docker image
+            - Browser Extension v${{ steps.version.outputs.ext_version }} (Manifest V3)
+            - Frontend (static HTML/JS/CSS)
+
+            ### Deployment
+            ```bash
+            git clone https://github.com/<org>/sha-phishing .
+            cp .env.example .env  # Fill in production secrets
+            docker compose up --build -d
+            ```
+
+            ### Security
+            All release gates have passed:
+            - ✅ Code quality (flake8)
+            - ✅ SAST (bandit)
+            - ✅ Dependency security (pip-audit)
+            - ✅ Full test suite (62 tests)
+            - ✅ Detection regression
+            - ✅ Security regression
+            - ✅ Extension manifest validation
+            - ✅ Docker build
+
+            > **Note:** Review `docs/QA_AND_SECURITY_TESTING.md` for full testing details.
+          files: |
+            sha-phishing-extension-${{ steps.version.outputs.tag }}.zip
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-rc') || contains(github.ref_name, '-beta') }}

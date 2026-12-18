@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHA - Command Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        cyber: {
+                            900: '#05070B',
+                            800: '#0a0d14',
+                            700: '#111520',
+                            600: '#1a1f2e',
+                            accent: '#00D9FF',
+                            primary: '#1E90FF',
+                            glow: '#57C7FF',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js?v=4"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js?v=4"></script>
+    <link rel="stylesheet" href="../assets/css/animations.css">
+    <link rel="stylesheet" href="../assets/css/cyber-theme.css">
+    <style>
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #05070B; }
+        ::-webkit-scrollbar-thumb { background: rgba(30,144,255,0.3); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #1E90FF; }
+        .glass-panel {
+            background: rgba(10, 13, 20, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(30,144,255,0.08);
+        }
+        body {
+            background-color: #05070B;
+            background-image:
+                linear-gradient(rgba(30,144,255,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30,144,255,0.025) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .stat-card { transition: transform 0.25s, box-shadow 0.25s; }
+        .stat-card:hover { transform: translateY(-3px); }
+        .stat-card-blue  { border-top: 2px solid #1E90FF; }
+        .stat-card-red   { border-top: 2px solid #ef4444; }
+        .stat-card-green { border-top: 2px solid #22c55e; }
+        .stat-card-purple{ border-top: 2px solid #a855f7; }
+        .stat-card-blue:hover  { box-shadow: 0 8px 32px rgba(30,144,255,0.2); }
+        .stat-card-red:hover   { box-shadow: 0 8px 32px rgba(239,68,68,0.2);  }
+        .stat-card-green:hover { box-shadow: 0 8px 32px rgba(34,197,94,0.2);  }
+        .stat-card-purple:hover{ box-shadow: 0 8px 32px rgba(168,85,247,0.2); }
+        .icon-blue   { color: #60a5fa; filter: drop-shadow(0 0 8px rgba(59,130,246,0.7)); }
+        .icon-red    { color: #f87171; filter: drop-shadow(0 0 8px rgba(239,68,68,0.7)); }
+        .icon-green  { color: #4ade80; filter: drop-shadow(0 0 8px rgba(34,197,94,0.7)); }
+        .icon-purple { color: #c084fc; filter: drop-shadow(0 0 8px rgba(168,85,247,0.7)); }
+        .nav-active {
+            background: rgba(30,144,255,0.1);
+            color: #60a5fa !important;
+            border: 1px solid rgba(30,144,255,0.2);
+            position: relative;
+        }
+        .nav-active::before {
+            content: '';
+            position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+            width: 3px; height: 60%; background: #1E90FF; border-radius: 0 2px 2px 0;
+            box-shadow: 0 0 10px #1E90FF;
+        }
+        .btn-neon {
+            background: #1E90FF;
+            box-shadow: 0 0 18px rgba(30,144,255,0.4), inset 0 0 15px rgba(255,255,255,0.05);
+            transition: all 0.3s;
+        }
+        .btn-neon:hover {
+            background: #3aa0ff;
+            box-shadow: 0 0 35px rgba(30,144,255,0.7), 0 0 60px rgba(30,144,255,0.3);
+        }
+        .input-cyber {
+            background: rgba(10,13,20,0.9);
+            border: 1px solid rgba(30,144,255,0.2);
+            color: white;
+            transition: all 0.3s;
+        }
+        .input-cyber:focus {
+            outline: none;
+            border-color: #1E90FF;
+            box-shadow: 0 0 18px rgba(30,144,255,0.3);
+        }
+        .scan-hero-shield {
+            position: absolute; right: 32px; top: 50%; transform: translateY(-50%);
+            opacity: 0.15; pointer-events: none;
+        }
+    </style>
+    <script src="../assets/js/guard.js?v=5"></script>
+</head>
+<body class="text-gray-200 h-screen flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="w-64 glass-panel border-r border-cyber-700/50 flex flex-col h-full relative z-20">
+        <div class="h-16 flex items-center px-5 border-b border-cyber-700/50">
+            <div class="w-8 h-8 mr-3 flex items-center justify-center">
+                <img src="../assets/img/logo-transparent.png" alt="SHA Logo" class="sidebar-logo w-full h-full object-contain">
+                <div class="logo-beam"></div>
+            </div>
+            <span class="text-xl font-bold text-white tracking-wider">SHA</span>
+        </div>
+
+        <nav class="flex-1 px-4 py-5 space-y-0.5 overflow-y-auto">
+            <p class="text-gray-600 text-[10px] uppercase tracking-widest font-semibold px-4 mb-2">Main</p>
+
+            <a href="../dashboard/index.html" class="nav-active flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all text-sm font-medium">
+                <i class="fa-solid fa-chart-line w-4 icon-blue"></i>
+                <span>Command Center</span>
+            </a>
+            <a href="../email/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-envelope w-4 group-hover:text-blue-400 transition-colors"></i>
+                <span>Email Analyzer</span>
+            </a>
+            <a href="../history/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-clock-rotate-left w-4 group-hover:text-blue-400 transition-colors"></i>
+                <span>Scan History</span>
+            </a>
+            <a href="../reports/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-file-pdf w-4 group-hover:text-blue-400 transition-colors"></i>
+                <span>Reports</span>
+            </a>
+
+            <p class="text-gray-600 text-[10px] uppercase tracking-widest font-semibold px-4 mb-2 mt-5">Enterprise</p>
+            <a id="enterpriseHubLink" href="../enterprise/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-violet-900/20 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-briefcase w-4 group-hover:text-violet-400 transition-colors"></i>
+                <span>Enterprise Hub</span>
+                <span class="ml-auto text-[10px] bg-violet-500/15 text-violet-400 border border-violet-500/25 px-1.5 py-0.5 rounded-full">Pro</span>
+            </a>
+            <a href="../billing/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-green-900/20 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-credit-card w-4 group-hover:text-green-400 transition-colors"></i>
+                <span>Billing</span>
+            </a>
+
+            <p class="text-gray-600 text-[10px] uppercase tracking-widest font-semibold px-4 mb-2 mt-5">System</p>
+            <a href="../admin/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-shield-halved w-4 group-hover:text-blue-400 transition-colors"></i>
+                <span>Admin Panel</span>
+            </a>
+            <a href="../settings/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-gear w-4 group-hover:text-blue-400 transition-colors"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-cyber-700/50">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400 text-sm font-bold flex-shrink-0">
+                    <i class="fa-solid fa-user text-xs"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p id="navUsername" class="text-sm font-semibold text-white truncate">Operative</p>
+                    <p id="sidebarRoleLabel" class="text-[10px] text-gray-500 uppercase tracking-widest">System Admin</p>
+                </div>
+                <button id="logoutBtn" class="text-gray-500 hover:text-red-400 transition-colors ml-1">
+                    <i class="fa-solid fa-power-off text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main id="main-content-area" class="flex-1 flex flex-col h-full overflow-y-auto relative z-10">
+
+        <!-- Header -->
+        <header class="h-16 flex items-center justify-between px-8 border-b border-cyber-700/50 glass-panel sticky top-0 z-30">
+            <div>
+                <h2 class="text-lg font-bold text-white">Global Threat Overview</h2>
+                <p class="text-xs text-gray-500 -mt-0.5">Real-time intelligence from SHA Threat Network</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-500 text-xs"></i>
+                    <input type="text" id="headerQuickScanInput" placeholder="Quick Scan URL/IP..." class="input-cyber bg-cyber-800 rounded-full py-1.5 pl-8 pr-4 text-sm text-white w-56 placeholder-gray-600">
+                </div>
+                <button class="w-9 h-9 rounded-full glass-panel border border-cyber-700/50 flex items-center justify-center text-gray-400 hover:text-white hover:border-blue-500/40 transition-all">
+                    <i class="fa-regular fa-bell text-sm"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="p-7 space-y-6">
+
+            <!-- Quick Scan Hero -->
+            <div class="glass-panel p-7 rounded-2xl border border-blue-500/15 relative overflow-hidden">
+                <!-- Glow orb -->
+                <div class="absolute right-0 top-0 w-80 h-full bg-blue-500/5 blur-[100px] pointer-events-none rounded-full"></div>
+                <!-- Shield illustration -->
+                <div class="scan-hero-shield hidden lg:block">
+                    <svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M90 10L20 42V90C20 128 55 162 90 170C125 162 160 128 160 90V42L90 10Z" fill="rgba(30,144,255,0.12)" stroke="#1E90FF" stroke-width="1.5"/>
+                        <path d="M90 30L40 52V90C40 118 62 142 90 150C118 142 140 118 140 90V52L90 30Z" fill="rgba(0,217,255,0.05)" stroke="rgba(0,217,255,0.3)" stroke-width="1" stroke-dasharray="5 4"/>
+                        <circle cx="90" cy="93" r="24" stroke="#00D9FF" stroke-width="1.5" opacity="0.5"/>
+                        <circle cx="90" cy="93" r="14" fill="rgba(0,217,255,0.15)" stroke="#00D9FF" stroke-width="1.5"/>
+                        <circle cx="90" cy="93" r="5" fill="#00D9FF" opacity="0.8"/>
+                    </svg>
+                </div>
+
+                <h3 class="text-2xl font-bold text-white mb-1">Initialize Deep Scan</h3>
+                <p class="text-gray-500 text-xs uppercase tracking-wider mb-6 max-w-xl">Enter a URL, Domain, or IP address to run it through the SHA Feature Extraction Engine and Threat Intelligence network.</p>
+
+                <div class="flex gap-4">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-globe absolute left-4 top-4 text-gray-500"></i>
+                        <input type="text" id="scanUrlInput" placeholder="https://suspicious-domain.com/login"
+                            class="input-cyber w-full rounded-xl py-3.5 pl-12 pr-4 text-white text-lg shadow-inner placeholder-gray-700">
+                    </div>
+                    <button id="scanBtn" class="btn-neon text-white font-bold px-8 py-3.5 rounded-xl flex items-center gap-2 whitespace-nowrap">
+                        <i class="fa-solid fa-crosshairs" id="scanIcon"></i>
+                        <span id="scanBtnText">Scan Target</span>
+                    </button>
+                </div>
+
+                <!-- Scan Result -->
+                <div id="scanResult" class="hidden mt-5 p-5 rounded-xl border transition-all">
+                    <div class="flex items-center gap-4">
+                        <div id="resultIcon" class="w-12 h-12 rounded-full flex items-center justify-center text-xl flex-shrink-0"></div>
+                        <div>
+                            <h4 id="resultStatus" class="text-xl font-bold"></h4>
+                            <p id="resultScore" class="text-gray-400 text-xs uppercase tracking-wider mt-1"></p>
+                        </div>
+                    </div>
+                    
+                    <!-- Explainability Block -->
+                    <div id="scanExplanation" class="hidden mt-4 pt-4 border-t border-gray-500/20">
+                        <h5 class="text-sm font-semibold text-gray-300 mb-2">Detection Evidence</h5>
+                        <ul id="evidenceList" class="space-y-2"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+                <div class="glass-panel p-5 rounded-xl stat-card stat-card-blue">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase tracking-widest font-semibold">Total Scans</p>
+                            <h4 id="statTotalScans" class="text-3xl font-bold text-white mt-1">—</h4>
+                        </div>
+                        <div class="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
+                            <i class="fa-solid fa-satellite-dish icon-blue"></i>
+                        </div>
+                    </div>
+                    <p id="statTotalScansNote" class="text-xs text-green-400 mt-4 flex items-center gap-1">
+                        <i class="fa-solid fa-circle text-[6px]"></i> Live data
+                    </p>
+                </div>
+
+                <div class="glass-panel p-5 rounded-xl stat-card stat-card-red">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase tracking-widest font-semibold">Threats Blocked</p>
+                            <h4 id="statThreats" class="text-3xl font-bold text-white mt-1">—</h4>
+                        </div>
+                        <div class="w-10 h-10 rounded-lg bg-red-500/10 flex items-center justify-center">
+                            <i class="fa-solid fa-bug icon-red"></i>
+                        </div>
+                    </div>
+                    <p id="statThreatsNote" class="text-xs text-red-400 mt-4 flex items-center gap-1">
+                        <i class="fa-solid fa-triangle-exclamation text-[10px]"></i> Low threat level
+                    </p>
+                </div>
+
+                <div class="glass-panel p-5 rounded-xl stat-card stat-card-green">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase tracking-widest font-semibold">Safe URLs</p>
+                            <h4 id="statSafe" class="text-3xl font-bold text-white mt-1">—</h4>
+                        </div>
+                        <div class="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center">
+                            <i class="fa-solid fa-shield-check icon-green"></i>
+                        </div>
+                    </div>
+                    <p id="statSafeNote" class="text-xs text-gray-500 uppercase tracking-widest mt-4">0% Safety Rate</p>
+                </div>
+
+                <div class="glass-panel p-5 rounded-xl stat-card stat-card-purple">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase tracking-widest font-semibold">ML Accuracy</p>
+                            <h4 id="statAccuracy" class="text-3xl font-bold text-white mt-1">—</h4>
+                        </div>
+                        <div class="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center">
+                            <i class="fa-solid fa-brain icon-purple"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 uppercase tracking-widest mt-4">Random Forest Model</p>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <div class="lg:col-span-2 glass-panel p-6 rounded-xl">
+                    <div class="flex justify-between items-center mb-5">
+                        <h3 class="text-base font-semibold text-white">Threat Detection Timeline</h3>
+                        <select class="bg-cyber-800 border border-cyber-700/80 rounded-lg px-3 py-1.5 text-xs text-gray-300 outline-none cursor-pointer">
+                            <option>Last 7 Days</option>
+                            <option>Last 30 Days</option>
+                        </select>
+                    </div>
+                    <div class="h-56 w-full">
+                        <canvas id="timelineChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-6 rounded-xl">
+                    <h3 class="text-base font-semibold text-white mb-5">Risk Distribution</h3>
+                    <div class="h-56 w-full relative">
+                        <canvas id="distributionChart"></canvas>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none mt-4">
+                            <span id="chartCenterTotal" class="text-2xl font-bold text-white">—</span>
+                            <span id="chartCenterSub" class="text-xs text-gray-500 uppercase tracking-widest">My Scans</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity Table -->
+            <div class="glass-panel rounded-xl overflow-hidden mb-6">
+                <div class="p-5 border-b border-cyber-700/50 flex justify-between items-center">
+                    <h3 class="text-base font-semibold text-white">Recent Intel Feeds</h3>
+                    <a href="../history/index.html" class="text-xs text-blue-400 hover:text-cyber-accent transition-colors">View All &rarr;</a>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-cyber-800/40 text-[10px] uppercase text-gray-500 tracking-widest">
+                                <th class="px-6 py-3 font-semibold">Target</th>
+                                <th class="px-6 py-3 font-semibold">Type</th>
+                                <th class="px-6 py-3 font-semibold">Risk Score</th>
+                                <th class="px-6 py-3 font-semibold">Classification</th>
+                                <th class="px-6 py-3 font-semibold text-right">Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentScansBody" class="text-sm divide-y divide-cyber-700/30">
+                            <tr>
+                                <td colspan="5" class="text-center py-8 text-gray-600">
+                                    <i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Loading recent scans...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="../assets/js/aegis_api.js?v=5"></script>
+    <script src="../assets/js/dashboard.js?v=4"></script>
+    <script src="../assets/js/animations.js?v=4"></script>
+</body>
+</html>

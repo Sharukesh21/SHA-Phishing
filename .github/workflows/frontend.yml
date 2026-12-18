@@ -1,0 +1,232 @@
+name: Frontend & Extension CI
+
+on:
+  push:
+    paths:
+      - 'frontend_legacy/**'
+      - 'apps/extension/**'
+      - '.github/workflows/frontend.yml'
+  pull_request:
+    paths:
+      - 'frontend_legacy/**'
+      - 'apps/extension/**'
+      - '.github/workflows/frontend.yml'
+
+concurrency:
+  group: frontend-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # ── 1. FRONTEND VALIDATION ─────────────────────────────────────────────────
+  frontend-validate:
+    name: Frontend Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate frontend HTML structure
+        run: |
+          echo "=== Checking frontend HTML files ==="
+          find frontend_legacy -name "*.html" | while read f; do
+            python3 -c "
+          from html.parser import HTMLParser
+          import sys
+
+          class Validator(HTMLParser):
+            def __init__(self):
+              super().__init__()
+              self.errors = []
+            def handle_error(self, message):
+              self.errors.append(message)
+
+          with open('$f') as fh:
+            content = fh.read()
+
+          # Check no hardcoded localhost URLs (except fallback patterns)
+          import re
+          bad_urls = re.findall(r'(http://localhost:\d+|http://127\.0\.0\.1)', content)
+          if bad_urls:
+            print(f'WARNING: Hardcoded localhost URLs in $f: {bad_urls}')
+
+          # Check no .env values committed
+          if 'SECRET_KEY' in content and '=' in content:
+            print(f'WARNING: Potential secret in $f')
+
+          print(f'OK: $f')
+            "
+          done
+
+      - name: Check no secrets in frontend assets
+        run: |
+          echo "=== Scanning frontend for secrets ==="
+          python3 -c "
+          import os, re, sys
+
+          secret_patterns = [
+            r'[A-Za-z0-9+/]{40,}={0,2}',  # Base64-encoded secrets
+            r'sk-[A-Za-z0-9]{20,}',         # API key patterns
+            r'ghp_[A-Za-z0-9]{36}',          # GitHub tokens
+            r'AKIA[0-9A-Z]{16}',              # AWS keys
+          ]
+          found = []
+          for root, dirs, files in os.walk('frontend_legacy'):
+            dirs[:] = [d for d in dirs if d not in ['node_modules', '.git', '__pycache__']]
+            for f in files:
+              if f.endswith(('.js', '.html', '.css')):
+                path = os.path.join(root, f)
+                try:
+                  content = open(path).read()
+                  for pat in secret_patterns:
+                    matches = re.findall(pat, content)
+                    if matches:
+                      # Filter common false positives (SVG paths, base64 images)
+                      real = [m for m in matches if len(m) > 40 and 'data:' not in m]
+                      if real:
+                        found.append(f'{path}: {real[:2]}')
+                except Exception:
+                  pass
+          if found:
+            print('Potential secrets found in frontend:')
+            for f in found:
+              print(f'  {f}')
+            # Warning only (frontend may have legitimate encoded data)
+          else:
+            print('No secrets found in frontend assets')
+          "
+
+  # ── 2. EXTENSION VALIDATION ────────────────────────────────────────────────
+  extension-validate:
+    name: Extension Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate extension manifest
+        run: |
+          python3 -c "
+          import json, sys
+
+          with open('apps/extension/manifest.json') as f:
+            manifest = json.load(f)
+
+          errors = []
+
+          # Must be Manifest V3
+          if manifest.get('manifest_version') != 3:
+            errors.append('Must use Manifest V3')
+
+          # Must have version
+          if 'version' not in manifest:
+            errors.append('Missing version field')
+          else:
+            version = manifest['version']
+            parts = version.split('.')
+            if not all(p.isdigit() for p in parts) or len(parts) < 2:
+              errors.append(f'Invalid version format: {version}')
+
+          # Permissions check — no overbroad dangerous perms
+          dangerous_perms = {'nativeMessaging', 'management', 'debugger'}
+          perms = set(manifest.get('permissions', []))
+          overpermissive = perms & dangerous_perms
+          if overpermissive:
+            errors.append(f'Potentially dangerous permissions: {overpermissive}')
+
+          # CSP check
+          csp = manifest.get('content_security_policy', {})
+          ext_csp = csp.get('extension_pages', '')
+          if 'unsafe-eval' in ext_csp:
+            errors.append('CSP allows unsafe-eval — security risk')
+          if 'unsafe-inline' in ext_csp and 'script-src' in ext_csp:
+            errors.append('CSP allows unsafe-inline scripts — security risk')
+
+          # Service worker must exist
+          sw_path = manifest.get('background', {}).get('service_worker', '')
+          if sw_path:
+            import os
+            sw_full = os.path.join('apps/extension', sw_path)
+            if not os.path.exists(sw_full):
+              errors.append(f'Service worker not found: {sw_full}')
+
+          if errors:
+            print('MANIFEST VALIDATION FAILED:')
+            for e in errors:
+              print(f'  ERROR: {e}')
+            sys.exit(1)
+          else:
+            print(f'Manifest valid — version {manifest[\"version\"]}, Manifest V3')
+          "
+
+      - name: Check extension references canonical backend
+        run: |
+          python3 -c "
+          import os, re
+
+          hardcoded_urls = []
+          allowed_patterns = [
+            r'sha-defend\.local',
+            r'localhost',   # Only in fallback/config defaults
+            r'API_BASE_URL',
+            r'BACKEND_URL',
+          ]
+
+          for root, dirs, files in os.walk('apps/extension'):
+            dirs[:] = [d for d in dirs if d not in ['_metadata', '__pycache__']]
+            for fname in files:
+              if fname.endswith('.js'):
+                fpath = os.path.join(root, fname)
+                content = open(fpath).read()
+                # Look for hardcoded production IPs or non-configurable URLs
+                ip_pattern = re.findall(r'http://\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}', content)
+                if ip_pattern:
+                  hardcoded_urls.append(f'{fpath}: {ip_pattern}')
+
+          if hardcoded_urls:
+            print('WARNING: Hardcoded IP addresses found in extension:')
+            for u in hardcoded_urls:
+              print(f'  {u}')
+          else:
+            print('Extension backend URL check passed')
+          "
+
+      - name: Validate extension JS files are parseable
+        run: |
+          which node || (apt-get update -qq && apt-get install -y -qq nodejs)
+          for jsfile in apps/extension/scripts/*.js apps/extension/popup.js apps/extension/warning.js; do
+            if [ -f "$jsfile" ]; then
+              node --check "$jsfile" && echo "OK: $jsfile" || (echo "SYNTAX ERROR: $jsfile"; exit 1)
+            fi
+          done
+
+      - name: Check extension has no inline eval/exec
+        run: |
+          python3 -c "
+          import os, re, sys
+
+          dangerous_patterns = [
+            (r'\beval\s*\(', 'eval()'),
+            (r'\bnew Function\s*\(', 'new Function()'),
+            (r'innerHTML\s*=\s*[^;]+\+', 'Dynamic innerHTML concatenation'),
+          ]
+          issues = []
+          for root, dirs, files in os.walk('apps/extension/scripts'):
+            for f in files:
+              if f.endswith('.js'):
+                path = os.path.join(root, f)
+                content = open(path).read()
+                for pat, label in dangerous_patterns:
+                  if re.search(pat, content):
+                    issues.append(f'{path}: {label}')
+
+          if issues:
+            print('Security issues in extension JS:')
+            for i in issues:
+              print(f'  WARNING: {i}')
+            # Warning only — doesn't fail (some may be legitimate)
+          else:
+            print('Extension JS security check passed')
+          "

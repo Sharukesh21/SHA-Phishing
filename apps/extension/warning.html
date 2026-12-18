@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHA Core - Threat Blocked</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body {
+            background: linear-gradient(135deg, #06080F 0%, #150918 100%);
+            color: white;
+            font-family: 'Inter', -apple-system, sans-serif;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+            background-image: radial-gradient(rgba(239, 68, 68, 0.15) 0%, transparent 60%);
+        }
+        .container {
+            background: rgba(17, 22, 32, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 650px;
+            width: 100%;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        .container::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 4px;
+            background: linear-gradient(90deg, #ef4444, #f97316);
+        }
+        .icon {
+            font-size: 72px;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 20px rgba(239, 68, 68, 0.6));
+        }
+        .title {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 15px;
+            letter-spacing: -0.5px;
+            color: #ef4444;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+        .details {
+            font-size: 14px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: left;
+            word-break: break-word;
+            border: 1px solid rgba(255,255,255,0.05);
+            color: #cbd5e1;
+        }
+        .details strong {
+            color: white;
+            font-weight: 600;
+            display: inline-block;
+            width: 140px;
+        }
+        .details-row {
+            margin-bottom: 8px;
+            display: flex;
+        }
+        .reasons-box {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .reasons-title {
+            color: #fca5a5;
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .reasons-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .reasons-list li {
+            margin-bottom: 6px;
+            padding-left: 24px;
+            position: relative;
+            font-weight: 500;
+            color: #f87171;
+        }
+        .reasons-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #ef4444;
+        }
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .btn-leave {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: white;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+        }
+        .btn-leave:hover {
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.6);
+        }
+        .btn-ignore {
+            background-color: rgba(255,255,255,0.05);
+            color: #94a3b8;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .btn-ignore:hover {
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+        }
+        .btn-report {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        .btn-report:hover {
+            background-color: rgba(59, 130, 246, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon">🚨</div>
+        <div class="title">PHISHING DETECTED</div>
+        <div class="details">
+            <div class="details-row"><strong>Blocked URL:</strong> <span id="blockedUrl">...</span></div>
+            <div class="details-row"><strong>Threat Level:</strong> <span id="threatLevel">PHISHING</span></div>
+            <div class="details-row"><strong>Risk Score:</strong> <span id="riskScore">...</span>/100</div>
+            <div class="details-row"><strong>Detection Source:</strong> <span id="detectionSource">SHA Unified Engine</span></div>
+            
+            <div class="reasons-box" id="reasonsBox" style="display: none;">
+                <div class="reasons-title">Explainable AI Results</div>
+                <ul class="reasons-list" id="reasonsList">
+                    <!-- Reasons populated via JS -->
+                </ul>
+            </div>
+        </div>
+        <div class="buttons">
+            <button class="btn-leave" id="btnLeave">← Go Back (Safe)</button>
+            <button class="btn-report" id="btnReport">Report False Positive</button>
+            <button class="btn-ignore" id="btnIgnore">Ignore and Continue</button>
+        </div>
+    </div>
+    <script src="warning.js"></script>
+</body>
+</html>

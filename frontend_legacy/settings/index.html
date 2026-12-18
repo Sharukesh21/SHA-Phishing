@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHA - Settings</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class', theme: { extend: { colors: { cyber: { 900: '#05070B', 800: '#0a0d14', 700: '#111520' } }, fontFamily: { sans: ['Inter','sans-serif'] } } } }</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="../assets/css/cyber-theme.css">
+    <script src="../assets/js/guard.js?v=5"></script>
+</head>
+<body class="bg-cyber-900 text-gray-200 h-screen flex overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 glass-panel border-r border-cyber-700/50 flex flex-col h-full relative z-20">
+        <div class="h-16 flex items-center px-5 border-b border-cyber-700/50">
+            <div class="w-8 h-8 mr-3 flex items-center justify-center">
+                <img src="../assets/img/logo-transparent.png" alt="SHA Logo" class="sidebar-logo w-full h-full object-contain">
+                <div class="logo-beam"></div>
+            </div>
+            <span class="text-xl font-bold text-white tracking-wider">SHA</span>
+        </div>
+
+        <nav class="flex-1 px-4 py-5 space-y-0.5 overflow-y-auto">
+            <p class="text-gray-600 text-[10px] uppercase tracking-widest font-semibold px-4 mb-2">Main</p>
+
+            <a href="../dashboard/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-chart-line w-4 group-hover:text-blue-400 transition-colors"></i>
+                <span>Command Center</span>
+            </a>
+            <a href="../email/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-envelope w-4 group-hover:text-blue-400 transition-colors"></i>
+                <span>Email Analyzer</span>
+            </a>
+            <a href="../history/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-clock-rotate-left w-4 group-hover:text-blue-400 transition-colors"></i>
+                <span>Scan History</span>
+            </a>
+            <a href="../reports/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-file-pdf w-4 group-hover:text-blue-400 transition-colors"></i>
+                <span>Reports</span>
+            </a>
+
+            <p class="text-gray-600 text-[10px] uppercase tracking-widest font-semibold px-4 mb-2 mt-5">Enterprise</p>
+            <a href="../enterprise/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-briefcase w-4 group-hover:text-violet-400 transition-colors"></i>
+                <span>Enterprise Hub</span>
+                <span class="ml-auto text-[10px] bg-violet-500/15 text-violet-400 border border-violet-500/25 px-1.5 py-0.5 rounded-full">Pro</span>
+            </a>
+            <a href="../billing/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-credit-card w-4 group-hover:text-green-400 transition-colors"></i>
+                <span>Billing</span>
+            </a>
+
+            <p class="text-gray-600 text-[10px] uppercase tracking-widest font-semibold px-4 mb-2 mt-5">System</p>
+            <a href="../admin/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-shield-halved w-4 group-hover:text-blue-400 transition-colors"></i>
+                <span>Admin Panel</span>
+            </a>
+            <a href="../settings/index.html" class="nav-active flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all text-sm font-medium">
+                <i class="fa-solid fa-gear w-4 icon-blue"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-cyber-700/50">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400 text-sm font-bold flex-shrink-0">
+                    <i class="fa-solid fa-user text-xs"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p id="navUsername" class="text-sm font-semibold text-white truncate">Operative</p>
+                    <p id="sidebarRoleLabel" class="text-[10px] text-gray-500 uppercase tracking-widest">System Admin</p>
+                </div>
+                <button id="logoutBtn" class="text-gray-500 hover:text-red-400 transition-colors ml-1">
+                    <i class="fa-solid fa-power-off text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 flex flex-col h-full overflow-y-auto">
+        <header class="h-16 flex items-center justify-between px-8 border-b border-cyber-700 glass-panel sticky top-0 z-30">
+            <div><h2 class="text-lg font-semibold text-white">Settings</h2><p class="text-xs text-gray-500">Profile · Preferences · Security</p></div>
+        </header>
+
+        <div class="p-8 space-y-6 max-w-3xl">
+
+            <!-- Profile -->
+            <div class="glass-panel rounded-xl p-6 border border-cyber-700">
+                <h3 class="text-base font-semibold text-white mb-5 flex items-center gap-2"><i class="fa-solid fa-user text-blue-400"></i> Profile</h3>
+                <div class="flex items-center gap-5 mb-6">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-emerald-500 flex items-center justify-center text-white text-2xl font-bold" id="avatarInitial">A</div>
+                    <div>
+                        <p id="profileEmail" class="text-white font-semibold">loading...</p>
+                        <p class="text-xs text-gray-400 mt-1">SHA Account</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-gray-400 uppercase tracking-wider mb-2">Display Name</label>
+                        <input type="text" id="settingName" placeholder="Your name" class="w-full bg-cyber-800 border border-cyber-600 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 uppercase tracking-wider mb-2">Email Address</label>
+                        <input type="email" id="settingEmail" placeholder="your@email.com" class="w-full bg-cyber-800 border border-cyber-600 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors">
+                    </div>
+                </div>
+                <button onclick="saveProfile()" class="mt-4 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-all">Save Changes</button>
+            </div>
+
+            <!-- Security -->
+            <div class="glass-panel rounded-xl p-6 border border-cyber-700">
+                <h3 class="text-base font-semibold text-white mb-5 flex items-center gap-2"><i class="fa-solid fa-lock text-green-400"></i> Security</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs text-gray-400 uppercase tracking-wider mb-2">Current Password</label>
+                        <input type="password" id="currentPw" placeholder="••••••••" class="w-full bg-cyber-800 border border-cyber-600 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs text-gray-400 uppercase tracking-wider mb-2">New Password</label>
+                            <input type="password" id="newPw" placeholder="••••••••" class="w-full bg-cyber-800 border border-cyber-600 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 uppercase tracking-wider mb-2">Confirm New Password</label>
+                            <input type="password" id="confirmPw" placeholder="••••••••" class="w-full bg-cyber-800 border border-cyber-600 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+                    <button onclick="changePassword()" class="bg-green-600 hover:bg-green-500 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-all">Change Password</button>
+                </div>
+            </div>
+
+            <!-- Scan Preferences -->
+            <div class="glass-panel rounded-xl p-6 border border-cyber-700">
+                <h3 class="text-base font-semibold text-white mb-5 flex items-center gap-2"><i class="fa-solid fa-sliders text-purple-400"></i> Scan Preferences</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between py-3 border-b border-cyber-700">
+                        <div><p class="text-sm font-medium text-white">Visual Engine (Screenshots)</p><p class="text-xs text-gray-400 mt-0.5">Boot headless browser to detect visual brand spoofing</p></div>
+                        <label class="toggle"><input type="checkbox" id="toggleVisual" checked><span class="slider"></span></label>
+                    </div>
+                    <div class="flex items-center justify-between py-3 border-b border-cyber-700">
+                        <div><p class="text-sm font-medium text-white">VirusTotal Integration</p><p class="text-xs text-gray-400 mt-0.5">Cross-reference scanned URLs against VirusTotal database</p></div>
+                        <label class="toggle"><input type="checkbox" id="toggleVT" checked><span class="slider"></span></label>
+                    </div>
+                    <div class="flex items-center justify-between py-3 border-b border-cyber-700">
+                        <div><p class="text-sm font-medium text-white">Google Safe Browsing</p><p class="text-xs text-gray-400 mt-0.5">Enable Google Safe Browsing API checks</p></div>
+                        <label class="toggle"><input type="checkbox" id="toggleGSB" checked><span class="slider"></span></label>
+                    </div>
+                    <div class="flex items-center justify-between py-3">
+                        <div><p class="text-sm font-medium text-white">Email Notifications</p><p class="text-xs text-gray-400 mt-0.5">Receive alerts when high-risk threats are detected</p></div>
+                        <label class="toggle"><input type="checkbox" id="toggleNotif"><span class="slider"></span></label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Danger Zone -->
+            <div class="glass-panel rounded-xl p-6 border border-red-500/20" style="background: rgba(239,68,68,0.03);">
+                <h3 class="text-base font-semibold text-red-400 mb-4 flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation"></i> Danger Zone</h3>
+                <div class="flex items-center justify-between">
+                    <div><p class="text-sm font-medium text-white">Delete All Scan History</p><p class="text-xs text-gray-400 mt-0.5">Permanently remove all your scan records. This cannot be undone.</p></div>
+                    <button onclick="if(confirm('Delete all scan history? This is irreversible.')) deleteHistory()" class="text-sm text-red-400 border border-red-500/30 hover:bg-red-500/10 px-4 py-2 rounded-lg transition-colors">Delete History</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="../assets/js/aegis_api.js?v=5"></script>
+    <script>
+        const AUTH_API = _API_HOST + '/api/auth';
+        const REPORTS_API = _API_HOST + '/api/reports';
+
+        function loadProfile() {
+            const token = localStorage.getItem('access_token');
+            if (!token) return;
+            try {
+                const user = JSON.parse(localStorage.getItem('user') || '{}');
+                const email = user.email || 'test@aegis.com';
+                const name = user.username || user.name || email.split('@')[0];
+                document.getElementById('profileEmail').textContent = email;
+                document.getElementById('settingEmail').value = email;
+                document.getElementById('settingName').value = name;
+                document.getElementById('avatarInitial').textContent = (name || 'A').charAt(0).toUpperCase();
+            } catch {}
+        }
+
+        async function saveProfile() {
+            const token = localStorage.getItem('access_token');
+            const username = document.getElementById('settingName').value.trim();
+            const email = document.getElementById('settingEmail').value.trim();
+            try {
+                const res = await fetch(`${AUTH_API}/profile`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ username, email })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Failed to update profile');
+                if (data.user) {
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    loadProfile();
+                }
+                alert('Profile updated successfully!');
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+
+        async function changePassword() {
+            const current_password = document.getElementById('currentPw').value;
+            const new_password = document.getElementById('newPw').value;
+            const confirm_password = document.getElementById('confirmPw').value;
+            if (!current_password) { alert('Please enter your current password.'); return; }
+            if (new_password !== confirm_password) { alert('New passwords do not match!'); return; }
+            if (new_password.length < 6) { alert('Password must be at least 6 characters.'); return; }
+
+            const token = localStorage.getItem('access_token');
+            try {
+                const res = await fetch(`${AUTH_API}/password`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ current_password, new_password })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Failed to update password');
+                alert('Password changed successfully!');
+                document.getElementById('currentPw').value = '';
+                document.getElementById('newPw').value = '';
+                document.getElementById('confirmPw').value = '';
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+
+        async function deleteHistory() {
+            const token = localStorage.getItem('access_token');
+            try {
+                const res = await fetch(`${REPORTS_API}/history`, {
+                    credentials: "include",
+                    method: 'DELETE',
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Could not delete history');
+                alert(data.message || 'Scan history deleted.');
+            } catch(e) {
+                alert('Could not delete history: ' + e.message);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadProfile);
+    </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+    "paypal": ["paypal.com"],
+    "microsoft": ["microsoft.com", "live.com"],
+    "google": ["google.com", "accounts.google.com"],
+    "amazon": ["amazon.com"],
+    "apple": ["apple.com", "icloud.com"],
+    "facebook": ["facebook.com", "fb.com"],
+    "dropbox": ["dropbox.com"],
+    "linkedin": ["linkedin.com"],
+    "github": ["github.com"]
+}

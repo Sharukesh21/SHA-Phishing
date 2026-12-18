@@ -1,0 +1,47 @@
+groups:
+- name: sha-alerts
+  rules:
+  - alert: APIHighErrorRate
+    expr: rate(flask_http_request_total{status=~"5.."}[5m]) / rate(flask_http_request_total[5m]) > 0.05
+    for: 5m
+    labels:
+      severity: critical
+    annotations:
+      summary: "API is returning >5% 5xx errors"
+      description: "Error rate is {{ $value | humanizePercentage }} over the last 5 minutes."
+
+  - alert: CeleryQueueBackedUp
+    expr: celery_queue_length{queue="celery"} > 100
+    for: 10m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Main Celery queue is backed up"
+      description: "Default queue has {{ $value }} pending tasks."
+
+  - alert: VisualQueueBackedUp
+    expr: celery_queue_length{queue="sha.visual"} > 50
+    for: 10m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Browser worker queue is backed up"
+      description: "Visual queue has {{ $value }} pending tasks. Browser workers may be OOMing or too slow."
+
+  - alert: HighScanLatency
+    expr: histogram_quantile(0.95, rate(sha_scan_duration_seconds_bucket[5m])) > 10
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "95th percentile scan latency is >10s"
+      description: "Scans are taking too long, possibly due to Playwright timeouts or Threat Intel API rate limits."
+
+  - alert: MLModelStale
+    expr: time() - sha_ml_model_timestamp_seconds > 86400 * 30
+    for: 1h
+    labels:
+      severity: warning
+    annotations:
+      summary: "ML Model has not been retrained in 30 days"
+      description: "The auto-retrain pipeline may be failing or there are insufficient new samples from the Threat Feed Ingester."

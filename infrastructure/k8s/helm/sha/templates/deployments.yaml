@@ -1,0 +1,147 @@
+# ── Kubernetes Deployments for SHA v2.0 ────────────────────────────────────────
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-api
+  labels:
+    app: sha-api
+spec:
+  replicas: {{ .Values.api.replicaCount }}
+  selector:
+    matchLabels:
+      app: sha-api
+  template:
+    metadata:
+      labels:
+        app: sha-api
+    spec:
+      containers:
+        - name: sha-api
+          image: "{{ .Values.api.image.repository }}:{{ .Values.api.image.tag }}"
+          imagePullPolicy: {{ .Values.api.image.pullPolicy }}
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - secretRef:
+                name: sha-secrets
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "1000m"
+          livenessProbe:
+            httpGet:
+              path: /api/reports/health
+              port: 5000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-worker
+  labels:
+    app: sha-worker
+spec:
+  replicas: {{ .Values.worker.replicaCount }}
+  selector:
+    matchLabels:
+      app: sha-worker
+  template:
+    metadata:
+      labels:
+        app: sha-worker
+    spec:
+      containers:
+        - name: sha-worker
+          image: "{{ .Values.worker.image.repository }}:{{ .Values.worker.image.tag }}"
+          command: ["celery", "-A", "app.celery_app", "worker", "-l", "info", "-Q", "celery"]
+          envFrom:
+            - secretRef:
+                name: sha-secrets
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "500m"
+            limits:
+              memory: "1Gi"
+              cpu: "1000m"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-browser-worker
+  labels:
+    app: sha-browser-worker
+spec:
+  replicas: {{ .Values.browserWorker.replicaCount }}
+  selector:
+    matchLabels:
+      app: sha-browser-worker
+  template:
+    metadata:
+      labels:
+        app: sha-browser-worker
+    spec:
+      # Affinity to force these pods onto the heavy instances
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: role
+                operator: In
+                values:
+                - browser-worker
+      containers:
+        - name: sha-browser-worker
+          image: "{{ .Values.browserWorker.image.repository }}:{{ .Values.browserWorker.image.tag }}"
+          command: ["celery", "-A", "app.celery_app", "worker", "-l", "info", "-Q", "sha.visual", "--concurrency=2"]
+          envFrom:
+            - secretRef:
+                name: sha-secrets
+          resources:
+            requests:
+              memory: "2Gi"
+              cpu: "1000m"
+            limits:
+              memory: "4Gi"
+              cpu: "2000m"
+          securityContext:
+            # Playwright headless requires certain capabilities
+            capabilities:
+              add: ["SYS_ADMIN"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-beat
+  labels:
+    app: sha-beat
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sha-beat
+  template:
+    metadata:
+      labels:
+        app: sha-beat
+    spec:
+      containers:
+        - name: sha-beat
+          image: "{{ .Values.worker.image.repository }}:{{ .Values.worker.image.tag }}"
+          command: ["celery", "-A", "app.celery_app", "beat", "-l", "info"]
+          envFrom:
+            - secretRef:
+                name: sha-secrets
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "200m"

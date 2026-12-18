@@ -1,0 +1,258 @@
+"""
+scanner.py — API routes for URL and Email scanning.
+
+With Celery enabled, scans are processed in the background:
+  POST /api/scan/url     → { job_id }          (immediate response)
+  GET  /api/scan/result/<job_id> → { status, result }  (polling)
+
+This prevents heavy ML inference from blocking Gunicorn HTTP workers.
+If Celery/Redis is unavailable, the endpoint falls back to synchronous
+scanning so the app remains functional.
+"""
+import logging
+import time as _time
+from flask import Blueprint, request, jsonify
+from flask_jwt_extended import jwt_required, get_jwt_identity
+from app import db, limiter
+from app.models.user import User
+
+logger = logging.getLogger(__name__)
+scanner_bp = Blueprint('scanner', __name__)
+
+def get_scan_limit():
+    """Dynamic rate limit based on user tier and role."""
+    from flask import current_app
+    default_limit = current_app.config.get('RATE_LIMIT_DEFAULT', '10 per day')
+    
+    user_id = get_jwt_identity()
+    if not user_id:
+        return default_limit  # Unauthenticated or extension fallback limit
+        
+    user = db.session.get(User, user_id)
+    if not user:
+        return default_limit
+        
+    # test@aegis.com is the only permanent admin (unlimited)
+    if user.email == 'test@aegis.com':
+        return "1000000 per day" # Effectively unlimited
+        
+    # Check org tier (pro/enterprise = unlimited)
+    if user.organization_id:
+        from app.models.saas import Organization
+        org = db.session.get(Organization, user.organization_id)
+        if org and org.tier in ('pro', 'enterprise', 'premium'):
+            return "1000000 per day"
+            
+    # Default free plan
+    return default_limit
+
+
+# ── Fix 1: Cached Celery/Redis availability check ─────────────────────────────
+# Previously: fresh TCP connection + ping on EVERY scan request (and called
+# twice per URL scan — once in scanner.py, once inside run_visual()).
+# Now: result is cached for 30 s. Only the first call per 30 s window pays
+# the ~500 ms TCP timeout cost when Redis is down. All subsequent calls within
+# that window return instantly from memory.
+_celery_cache: dict = {'result': None, 'checked_at': 0.0}
+
+def _celery_available() -> bool:
+    """
+    Check if Redis/Celery is reachable. Result cached for 30 s to avoid
+    a fresh TCP connection + ping on every scan request.
+    """
+    now = _time.monotonic()
+    if _celery_cache['result'] is not None and (now - _celery_cache['checked_at']) < 30.0:
+        return _celery_cache['result']  # cached — return immediately
+
+    try:
+        import redis as redis_lib
+        from flask import current_app
+        url = current_app.config.get('REDIS_URL', 'redis://localhost:6379/0')
+        r = redis_lib.from_url(url, socket_connect_timeout=0.5, socket_timeout=0.5)
+        r.ping()
+        _celery_cache.update({'result': True, 'checked_at': now})
+        return True
+    except Exception:
+        _celery_cache.update({'result': False, 'checked_at': now})
+        return False
+
+@scanner_bp.route('/url', methods=['POST'])
+@jwt_required(optional=True)
+@limiter.limit(get_scan_limit)
+def scan_url():
+    data = request.get_json(silent=True) or {}
+    url  = data.get('url', '').strip()
+
+    if not url:
+        return jsonify({"error": "Missing 'url' parameter"}), 400
+
+    # ── Input Validation (Phase 5 Security Boundary) ──────────────────────────
+    # validate_url_syntax: fast check (scheme, hostname, port) — NO DNS.
+    # This allows phishing URLs on unresolvable/new domains to be analysed
+    # by ML and heuristics.  DNS + SSRF checking happens inside the scanner
+    # ONLY when an actual HTTP fetch is attempted (safe_get/safe_post).
+    from app.utils.secure_http import validate_url_syntax, UnsafeURLError, SSRFBlockedError
+    try:
+        url = validate_url_syntax(url)
+    except UnsafeURLError as e:
+        return jsonify({"error": "Invalid URL", "detail": str(e)}), 400
+    except SSRFBlockedError:
+        return jsonify({"error": "Invalid URL", "detail": "URL is not permitted"}), 400
+
+    current_user_id = get_jwt_identity()
+
+    logger.info(
+        "URL scan requested",
+        extra={"event": "scan_request", "scan_type": "url",
+               "user_id": current_user_id, "url_len": len(url)}
+    )
+
+    # Try Celery async path — only when Redis/Celery is reachable.
+    # Returns { job_id } immediately so the HTTP worker is never blocked.
+    # The frontend polls GET /api/scan/result/<job_id> until complete.
+    if _celery_available():
+        try:
+            from app.tasks.scan_tasks import scan_url_task
+            task = scan_url_task.delay(url, current_user_id)
+            if task and task.id:
+                return jsonify({"job_id": task.id}), 202
+        except Exception as e:
+            logger.warning(f"Celery dispatch failed ({type(e).__name__}), falling back to sync scan: {e}")
+            # Fall through to synchronous scan below
+
+    # Celery unavailable or Redis down — run synchronously (fast path)
+    logger.warning(
+        "Celery unavailable, running scan synchronously",
+        extra={"event": "celery_fallback"}
+    )
+    from app.services.scanner_service import ScannerService
+    result, status_code = ScannerService.scan_url(url, current_user_id)
+    return jsonify(result), status_code
+
+
+@scanner_bp.route('/email', methods=['POST'])
+@jwt_required(optional=True)
+@limiter.limit(get_scan_limit)
+def scan_email():
+    data    = request.get_json(silent=True) or {}
+    content = data.get('content', '').strip()
+
+    if not content:
+        return jsonify({"error": "Missing 'content' parameter"}), 400
+
+    if len(content) > 50000:
+        return jsonify({"error": "Email content exceeds maximum allowed size (50KB)"}), 400
+
+    current_user_id = get_jwt_identity()
+
+    logger.info(
+        "Email scan requested",
+        extra={"event": "scan_request", "scan_type": "email", "user_id": current_user_id}
+    )
+
+    # Try Celery async path — only when Redis/Celery is reachable.
+    # Returns { job_id } immediately so the HTTP worker is never blocked.
+    if _celery_available():
+        try:
+            from app.tasks.scan_tasks import scan_email_task
+            task = scan_email_task.delay(content, current_user_id)
+            if task and task.id:
+                return jsonify({"job_id": task.id}), 202
+        except Exception as e:
+            logger.warning(f"Celery email dispatch failed ({type(e).__name__}), falling back to sync scan: {e}")
+            # Fall through to synchronous scan below
+
+    # Celery unavailable or Redis down — run synchronously (fast path)
+    logger.warning(
+        "Celery unavailable, running email scan synchronously",
+        extra={"event": "celery_fallback"}
+    )
+    from app.services.scanner_service import ScannerService
+    result, status_code = ScannerService.scan_email(content, current_user_id)
+    return jsonify(result), status_code
+@scanner_bp.route('/email/eml', methods=['POST'])
+@jwt_required(optional=True)
+@limiter.limit(get_scan_limit)
+def scan_email_eml():
+    """V2.0: Scan a raw .eml file (for full header cryptography validation)."""
+    if 'file' not in request.files:
+        return jsonify({"error": "No file part in the request"}), 400
+
+    file = request.files['file']
+    if file.filename == '':
+        return jsonify({"error": "No selected file"}), 400
+
+    if not file.filename.endswith('.eml') and not file.mimetype == 'message/rfc822':
+        return jsonify({"error": "Invalid file type. Only .eml files are accepted."}), 400
+
+    content_bytes = file.read(500000)  # Max 500KB
+    content = content_bytes.decode('utf-8', errors='replace')
+
+    if not content:
+        return jsonify({"error": "Empty file"}), 400
+
+    current_user_id = get_jwt_identity()
+
+    logger.info(
+        "Raw .eml scan requested",
+        extra={"event": "scan_request", "scan_type": "email_eml", "user_id": current_user_id}
+    )
+
+    if _celery_available():
+        try:
+            from app.tasks.scan_tasks import scan_email_task
+            task = scan_email_task.delay(content, current_user_id)
+            if task and task.id:
+                return jsonify({"job_id": task.id}), 202
+        except Exception as e:
+            logger.warning(f"Celery dispatch failed for .eml scan ({type(e).__name__}), falling back to sync: {e}")
+
+    from app.services.scanner_service import ScannerService
+    result, status_code = ScannerService.scan_email(content, current_user_id)
+    return jsonify(result), status_code
+
+@scanner_bp.route('/result/<job_id>', methods=['GET'])
+@jwt_required(optional=True)
+def get_scan_result(job_id):
+    """
+    Poll for the result of an async scan job.
+    Returns:
+      { status: "pending" }             — task still running
+      { status: "complete", result: {} } — task finished
+      { status: "failed", error: "" }   — task failed
+    """
+    try:
+        from celery.result import AsyncResult
+        from app import celery_app
+        task = AsyncResult(job_id, app=celery_app)
+
+        if task.state == 'PENDING' or task.state == 'STARTED':
+            return jsonify({"status": "pending", "job_id": job_id}), 202
+
+        elif task.state == 'SUCCESS':
+            result = task.result
+            
+            # Security: Ensure the requester owns this scan result (admin bypasses)
+            current_user_id = get_jwt_identity()
+            from app.models.scan import Scan
+            from app.utils.admin_utils import get_current_user, is_admin
+            scan_record = db.session.get(Scan, result.get('scan_id'))
+            if scan_record and scan_record.user_id:
+                current_user = get_current_user()
+                if not is_admin(current_user) and str(scan_record.user_id) != str(current_user_id):
+                    return jsonify({"error": "Unauthorized to view this scan result"}), 403
+
+            return jsonify({"status": "complete", "job_id": job_id, **result}), 200
+
+        elif task.state == 'FAILURE':
+            return jsonify({"status": "failed", "job_id": job_id,
+                            "error": str(task.info)}), 500
+        else:
+            return jsonify({"status": task.state.lower(), "job_id": job_id}), 202
+
+    except Exception as e:
+        logger.error(
+            "Failed to retrieve scan result",
+            extra={"event": "result_error", "job_id": job_id, "error": str(e)}
+        )
+        return jsonify({"error": "Failed to retrieve result", "detail": str(e)}), 500

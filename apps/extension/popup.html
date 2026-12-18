@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>SHA Protector</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg: #06080F;
+            --surface: #0D1017;
+            --surface2: #111620;
+            --border: rgba(30,144,255,0.12);
+            --blue: #1E90FF;
+            --cyan: #00D9FF;
+            --green: #22c55e;
+            --red: #ef4444;
+            --purple: #a855f7;
+            --text: #e2e8f0;
+            --muted: #64748b;
+        }
+        body {
+            width: 360px;
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            background-image:
+                linear-gradient(rgba(30,144,255,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30,144,255,0.025) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        /* ── Header ── */
+        .header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 16px;
+            background: rgba(13,16,23,0.5);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo-shield {
+            width: 40px; height: 40px; border-radius: 12px;
+            background: linear-gradient(135deg, rgba(30,144,255,0.15), rgba(168,85,247,0.15));
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: inset 0 0 10px rgba(255,255,255,0.05), 0 0 20px rgba(30,144,255,0.3);
+            font-size: 20px;
+            backdrop-filter: blur(4px);
+        }
+        .logo-text .title { font-weight: 800; font-size: 15px; color: white; letter-spacing: 0.3px; }
+        .logo-text .subtitle { font-size: 10px; color: var(--cyan); margin-top: 1px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+        .badge-active {
+            font-size: 10px; font-weight: 700; padding: 4px 10px;
+            border-radius: 9999px; letter-spacing: 0.5px;
+            background: rgba(34,197,94,0.15); color: var(--green);
+            border: 1px solid rgba(34,197,94,0.3);
+            box-shadow: 0 0 10px rgba(34,197,94,0.2);
+            backdrop-filter: blur(4px);
+        }
+        .badge-inactive {
+            font-size: 10px; font-weight: 700; padding: 4px 10px;
+            border-radius: 9999px;
+            background: rgba(239,68,68,0.15); color: var(--red);
+            border: 1px solid rgba(239,68,68,0.3);
+            backdrop-filter: blur(4px);
+        }
+
+        /* ── Stats Bar ── */
+        .stats-bar {
+            display: flex; background: rgba(13,16,23,0.4);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding: 12px 0;
+            backdrop-filter: blur(12px);
+        }
+        .stat-item {
+            flex: 1; text-align: center; padding: 4px 12px;
+        }
+        .stat-item:not(:last-child) { border-right: 1px solid rgba(255,255,255,0.05); }
+        .stat-icon { font-size: 18px; margin-bottom: 4px; }
+        .stat-value { font-size: 22px; font-weight: 800; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        .stat-value.danger { color: var(--red); }
+        .stat-value.purple { color: var(--purple); }
+        .stat-value.success { color: var(--green); }
+        .stat-label { font-size: 9px; color: var(--text); opacity: 0.7; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-top: 2px; }
+
+        /* ── Body ── */
+        .body { padding: 12px 14px; }
+
+        /* ── Toggle row ── */
+        .toggle-row {
+            display: flex; align-items: center; justify-content: space-between;
+            background: rgba(17,22,32,0.6); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        .toggle-icon { font-size: 20px; margin-right: 10px; }
+        .toggle-info { flex: 1; }
+        .toggle-label { font-size: 13px; font-weight: 600; color: white; }
+        .toggle-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+        /* Custom toggle */
+        .toggle { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+        .toggle input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; inset: 0; background: rgba(255,255,255,0.1); border-radius: 24px; transition: 0.3s; }
+        .slider:before { content: ''; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s; }
+        input:checked + .slider { background: linear-gradient(135deg, var(--blue), var(--purple)); box-shadow: 0 0 12px rgba(168,85,247,0.5); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        /* ── Risk Score Box ── */
+        .result-box {
+            border-radius: 16px; padding: 20px 16px; text-align: center;
+            margin-bottom: 12px;
+            background: rgba(17,22,32,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative; overflow: hidden;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        .result-box::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse at center, rgba(30,144,255,0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .result-label-top { font-size: 10px; font-weight: 700; color: var(--cyan); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 14px; }
+        .shield-icon {
+            width: 64px; height: 64px; margin: 0 auto 12px;
+            position: relative; display: flex; align-items: center; justify-content: center;
+        }
+        .shield-icon svg { width: 64px; height: 64px; filter: drop-shadow(0 0 16px rgba(30,144,255,0.6)); }
+        .shield-score { position: absolute; font-size: 13px; font-weight: 800; color: white; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+        .result-main { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+        .result-main.safe { color: var(--green); text-shadow: 0 0 15px rgba(34,197,94,0.4); }
+        .result-main.phishing { color: var(--red); text-shadow: 0 0 15px rgba(239,68,68,0.4); }
+        .result-main.suspicious { color: #f59e0b; text-shadow: 0 0 15px rgba(245,158,11,0.4); }
+        .result-main.unscanned { color: var(--cyan); text-shadow: 0 0 15px rgba(0,217,255,0.4); }
+        .result-sub { font-size: 11px; color: var(--text); opacity: 0.8; }
+
+        /* ── Buttons ── */
+        .btn-rescan {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            width: 100%; padding: 12px; border-radius: 12px;
+            font-size: 14px; font-weight: 700; cursor: pointer; border: none;
+            margin-bottom: 10px; transition: all 0.25s;
+            background: linear-gradient(135deg, rgba(30,144,255,0.8), rgba(168,85,247,0.8));
+            color: white;
+            box-shadow: 0 4px 15px rgba(30,144,255,0.3), inset 0 1px 0 rgba(255,255,255,0.2);
+            backdrop-filter: blur(8px);
+            letter-spacing: 0.3px;
+        }
+        .btn-rescan:hover { box-shadow: 0 6px 20px rgba(30,144,255,0.5), inset 0 1px 0 rgba(255,255,255,0.3); transform: translateY(-1px); }
+        .btn-rescan:active { transform: translateY(0); }
+
+        .btn-outline {
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            width: 100%; padding: 10px; border-radius: 10px;
+            font-size: 12px; font-weight: 600; cursor: pointer;
+            margin-bottom: 10px; transition: all 0.2s;
+            background: transparent;
+            border: 1px solid rgba(34,197,94,0.25);
+            color: var(--green);
+        }
+        .btn-outline:hover { background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.4); }
+
+        /* ── Sign In section ── */
+        .section-label {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 10px; font-weight: 700; color: var(--muted);
+            text-transform: uppercase; letter-spacing: 1px;
+            margin: 12px 0 8px;
+        }
+        .input-field {
+            display: flex; align-items: center; gap: 8px;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 8px; padding: 9px 12px; margin-bottom: 8px;
+        }
+        .input-field svg { width: 14px; height: 14px; color: var(--muted); flex-shrink: 0; }
+        .input-field input {
+            background: transparent; border: none; color: white;
+            font-size: 12px; width: 100%; outline: none;
+            font-family: inherit;
+        }
+        .input-field input::placeholder { color: var(--muted); }
+
+        #errorMsg { color: var(--red); font-size: 11px; margin-bottom: 8px; text-align: center; font-weight: 500; }
+        .hidden { display: none !important; }
+
+        /* ── Footer ── */
+        .footer {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 14px; border-top: 1px solid var(--border);
+            background: var(--surface);
+        }
+        .footer a { font-size: 11px; font-weight: 600; color: var(--blue); text-decoration: none; }
+        .footer a:hover { color: var(--cyan); }
+        .footer-user { font-size: 10px; color: var(--muted); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: rgba(30,144,255,0.3); border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">
+            <div class="logo-shield">🛡️</div>
+            <div class="logo-text">
+                <div class="title">SHA Protector</div>
+                <div class="subtitle">AI Phishing Shield</div>
+            </div>
+        </div>
+        <span id="protectionBadge" class="badge-active">● ACTIVE</span>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-icon">🔍</div>
+            <div id="scannedToday" class="stat-value" style="color: #60a5fa;">0</div>
+            <div class="stat-label">Scanned Today</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-icon">🛡️</div>
+            <div id="blockedToday" class="stat-value danger">0</div>
+            <div class="stat-label">Blocked Today</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-icon">✅</div>
+            <div id="allowlistCount" class="stat-value success">0</div>
+            <div class="stat-label">Allowed Domains</div>
+        </div>
+    </div>
+
+    <!-- Main Body -->
+    <div class="body">
+
+        <!-- Auto-block toggle -->
+        <div class="toggle-row">
+            <span class="toggle-icon">🚫</span>
+            <div class="toggle-info">
+                <div class="toggle-label">Auto-Block Phishing</div>
+                <div class="toggle-sub">Hard-blocks dangerous URLs before they load</div>
+            </div>
+            <label class="toggle">
+                <input type="checkbox" id="autoblockToggle" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <!-- Current page result -->
+        <div class="result-box">
+            <div class="result-label-top">Current Page Risk Score</div>
+            <div class="shield-icon">
+                <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M32 4L6 16V32C6 46 18 58 32 62C46 58 58 46 58 32V16L32 4Z"
+                        fill="rgba(30,144,255,0.08)" stroke="rgba(30,144,255,0.4)" stroke-width="1.5"/>
+                    <path d="M32 4L6 16V32C6 46 18 58 32 62C46 58 58 46 58 32V16L32 4Z"
+                        fill="none" stroke="rgba(0,217,255,0.2)" stroke-width="0.5"/>
+                </svg>
+                <span id="resultScore" class="shield-score">--</span>
+            </div>
+            <div id="resultLabel" class="result-main unscanned">Not Scanned Yet</div>
+            <div id="resultSub" class="result-sub">Click Rescan to analyze this page</div>
+        </div>
+
+        <button class="btn-rescan" id="rescanBtn">
+            🔍 Rescan This Page
+        </button>
+
+        <!-- Trust this site -->
+        <button class="btn-outline" id="addAllowBtn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            Trust This Site (Add to Allow-list)
+        </button>
+
+        <!-- Allow-list (shown when logged in) -->
+        <div id="allowlistSection" class="hidden">
+            <div class="section-label">
+                <span>Allowed Domains</span>
+            </div>
+            <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px; max-height: 100px; overflow-y: auto; font-size: 11px; margin-bottom: 10px;">
+                <div id="allowlistItems" style="color: var(--muted);"></div>
+            </div>
+        </div>
+
+        <!-- Login section -->
+        <div id="loginSection">
+            <div class="section-label">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Sign In — Optional (Syncs to Dashboard)
+            </div>
+            <div id="errorMsg" class="hidden"></div>
+            <div class="input-field">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                <input type="email" id="emailInput" placeholder="Email">
+            </div>
+            <div class="input-field">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <input type="password" id="passwordInput" placeholder="Password">
+            </div>
+            <button class="btn-rescan" id="loginBtn" style="background: linear-gradient(135deg, #1E90FF, #1E90FF); box-shadow: 0 0 20px rgba(30,144,255,0.3);">Sign In to Dashboard</button>
+        </div>
+
+        <!-- Logged-in actions -->
+        <div id="loggedInSection" class="hidden">
+            <button class="btn-outline" id="logoutBtn" style="color: var(--muted); border-color: rgba(100,116,139,0.3);">Sign Out</button>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <a href="http://localhost:5000" target="_blank">Open Dashboard →</a>
+        <span class="footer-user" id="footerUser"></span>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>
+
