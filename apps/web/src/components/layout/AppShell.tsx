@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui';
+import { NotificationsPopover } from '@/features/notifications/NotificationsPopover';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard' },
@@ -105,6 +106,7 @@ export function AppShell() {
             <h1 className="text-sm font-semibold text-slate-100">{currentTitle}</h1>
           </div>
           <div className="flex items-center gap-3">
+            <NotificationsPopover />
             <span className="hidden text-xs text-slate-400 sm:inline">
               {user?.email ?? 'Operator'}
             </span>

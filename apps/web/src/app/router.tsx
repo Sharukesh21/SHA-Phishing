@@ -1,15 +1,18 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { AppShell } from '@/components/layout/AppShell';
-import { LoginPage } from '@/features/auth/LoginPage';
-import { RegisterPage } from '@/features/auth/RegisterPage';
-import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage';
-import { DashboardPage } from '@/features/dashboard/DashboardPage';
-import { ScannerPage } from '@/features/scanner/ScannerPage';
-import { EmailPage } from '@/features/email/EmailPage';
-import { HistoryPage } from '@/features/history/HistoryPage';
-import { ReportsPage } from '@/features/reports/ReportsPage';
-import { SettingsPage } from '@/features/settings/SettingsPage';
+
+const LoginPage = lazy(() => import('@/features/auth/LoginPage').then((m) => ({ default: m.LoginPage })));
+const RegisterPage = lazy(() => import('@/features/auth/RegisterPage').then((m) => ({ default: m.RegisterPage })));
+const ForgotPasswordPage = lazy(() => import('@/features/auth/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })));
+const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+const ScannerPage = lazy(() => import('@/features/scanner/ScannerPage').then((m) => ({ default: m.ScannerPage })));
+const EmailPage = lazy(() => import('@/features/email/EmailPage').then((m) => ({ default: m.EmailPage })));
+const HistoryPage = lazy(() => import('@/features/history/HistoryPage').then((m) => ({ default: m.HistoryPage })));
+const ReportsPage = lazy(() => import('@/features/reports/ReportsPage').then((m) => ({ default: m.ReportsPage })));
+const ApiKeysPage = lazy(() => import('@/features/api-keys/ApiKeysPage').then((m) => ({ default: m.ApiKeysPage })));
+const SettingsPage = lazy(() => import('@/features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 
 function ProtectedRoute() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -40,27 +43,35 @@ function StatusPage({ title }: { title: string }) {
 
 export function AppRouter() {
   return (
-    <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
-      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-      <Route path="/reset-password" element={<ForgotPasswordPage />} />
-      <Route path="/unauthorized" element={<StatusPage title="401 — Unauthorized" />} />
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-canvas text-sm text-slate-400">
+          Loading...
+        </div>
+      }
+    >
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ForgotPasswordPage />} />
+        <Route path="/unauthorized" element={<StatusPage title="401 — Unauthorized" />} />
 
-      <Route element={<ProtectedRoute />}>
-        <Route element={<AppShell />}>
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/scanner" element={<ScannerPage />} />
-          <Route path="/email" element={<EmailPage />} />
-          <Route path="/history" element={<HistoryPage />} />
-          <Route path="/reports" element={<ReportsPage />} />
-          <Route path="/api-keys" element={<SettingsPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
+        <Route element={<ProtectedRoute />}>
+          <Route element={<AppShell />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/scanner" element={<ScannerPage />} />
+            <Route path="/email" element={<EmailPage />} />
+            <Route path="/history" element={<HistoryPage />} />
+            <Route path="/reports" element={<ReportsPage />} />
+            <Route path="/api-keys" element={<ApiKeysPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+          </Route>
         </Route>
-      </Route>
 
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      <Route path="*" element={<StatusPage title="404 — Page Not Found" />} />
-    </Routes>
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<StatusPage title="404 — Page Not Found" />} />
+      </Routes>
+    </Suspense>
   );
 }
