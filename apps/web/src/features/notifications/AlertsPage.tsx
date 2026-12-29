@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { apiRequest } from '@/services/api/client';
 import { Button, Card, CardContent, CardHeader, CardTitle, EmptyState, ErrorState, Skeleton, StatusBadge } from '@/components/ui';
 
@@ -8,6 +9,7 @@ interface AlertItem {
   severity?: 'info' | 'warning' | 'critical';
   title: string;
   message?: string;
+  link?: string;
   is_read: boolean;
   created_at?: string;
 }
@@ -110,6 +112,14 @@ export function AlertsPage() {
                       </span>
                     </div>
                     {a.message && <p className="text-xs text-slate-400">{a.message}</p>}
+                    <div className="flex items-center gap-3 text-[11px] text-slate-500">
+                      {a.created_at && <span>{new Date(a.created_at).toLocaleString()}</span>}
+                      {a.link && a.link.startsWith('/') && (
+                        <Link to={a.link} className="text-sky-400 hover:text-sky-300">
+                          Investigate →
+                        </Link>
+                      )}
+                    </div>
                   </div>
                   {!a.is_read && (
                     <Button variant="ghost" size="sm" onClick={() => handleMarkRead(a.id)}>

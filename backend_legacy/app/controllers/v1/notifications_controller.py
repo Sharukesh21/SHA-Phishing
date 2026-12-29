@@ -7,6 +7,7 @@ notification_service = NotificationService()
 notification_repo = NotificationRepository()
 
 _TYPE_TO_SEVERITY = {
+    'threat_alert': 'critical',
     'threat': 'critical',
     'phishing': 'critical',
     'alert': 'warning',
