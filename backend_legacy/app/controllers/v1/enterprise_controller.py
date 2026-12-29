@@ -65,10 +65,25 @@ def get_oauth_login_url():
         return jsonify({"error": "Invalid provider"}), 400
         
     try:
+        import secrets, time
+        state_token = secrets.token_urlsafe(32)
+        _OAUTH_STATES[state_token] = {
+            "org_id": org_id,
+            "provider": provider,
+            "expires_at": time.time() + 600,
+        }
         auth_url = InboxService.get_oauth_url(provider, org_id)
+        if "state=" in auth_url:
+            import re
+            auth_url = re.sub(r"state=[^&]+", f"state={state_token}", auth_url)
+        else:
+            sep = "&" if "?" in auth_url else "?"
+            auth_url = f"{auth_url}{sep}state={state_token}"
         return jsonify({"url": auth_url}), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+_OAUTH_STATES = {}
 
 @enterprise_bp.route('/inbox/oauth/callback', methods=['GET'])
 def oauth_callback():
@@ -79,21 +94,23 @@ def oauth_callback():
         return jsonify({"error": "Missing code or state"}), 400
         
     try:
-        org_id_str, provider = state.split(':', 1)
-        org_id = int(org_id_str)
-        
-        integration = InboxService.handle_oauth_callback(provider, code, org_id)
-        # Redirect back to the frontend enterprise dashboard inbox tab
+        import time
         from flask import current_app, redirect
         base_url = current_app.config.get('FRONTEND_URLS', ['http://localhost:5000'])[0]
-        return redirect(f"{base_url}/enterprise/index.html#inbox-success")
+        entry = _OAUTH_STATES.pop(state, None)
+        if not entry or entry["expires_at"] < time.time():
+            return redirect(f"{base_url}/enterprise?oauth=error&reason=invalid_state")
+        org_id = entry["org_id"]
+        provider = entry["provider"]
+        
+        InboxService.handle_oauth_callback(provider, code, org_id)
+        return redirect(f"{base_url}/enterprise?oauth=success")
     except Exception as e:
         import logging
         logging.error(f"OAuth Callback Error: {str(e)}")
-        # Redirect back with error
         from flask import current_app, redirect
         base_url = current_app.config.get('FRONTEND_URLS', ['http://localhost:5000'])[0]
-        return redirect(f"{base_url}/enterprise/index.html#inbox-error")
+        return redirect(f"{base_url}/enterprise?oauth=error")
 
 # ── Simulation Campaigns (Phase 10A) ───────────────────────────────────────────
 @enterprise_bp.route('/simulations', methods=['GET'])
@@ -205,6 +222,18 @@ def create_webhook():
     
     if not name or not provider or not url:
         return jsonify({"error": "Name, provider, and url are required"}), 400
+
+    from urllib.parse import urlparse
+    import ipaddress, socket
+    parsed = urlparse(url)
+    if parsed.scheme != 'https' or not parsed.hostname:
+        return jsonify({"error": "Webhook URL must use HTTPS with a valid hostname"}), 400
+    try:
+        resolved_ip = ipaddress.ip_address(socket.gethostbyname(parsed.hostname))
+        if resolved_ip.is_private or resolved_ip.is_loopback or resolved_ip.is_link_local or resolved_ip.is_reserved:
+            return jsonify({"error": "Webhook destination IP is not allowed"}), 400
+    except Exception:
+        return jsonify({"error": "Unable to resolve webhook hostname"}), 400
         
     webhook = SiemService.create_webhook(org_id, name, provider, url, event_types, secret_header, secret_value)
     return jsonify({"message": "Webhook created", "data": webhook.to_dict()}), 201
