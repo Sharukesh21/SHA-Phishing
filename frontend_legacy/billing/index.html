@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHA - Billing & Subscription</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class', theme: { extend: { colors: { cyber: { 900: '#05070B', 800: '#0a0d14', 700: '#111520' } }, fontFamily: { sans: ['Inter','sans-serif'] } } } }</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="../assets/css/cyber-theme.css">
+    <script src="../assets/js/guard.js?v=5"></script>
+</head>
+<body class="bg-cyber-900 text-gray-200 h-screen flex overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 glass-panel border-r border-cyber-700/50 flex flex-col h-full relative z-20">
+        <div class="h-16 flex items-center px-5 border-b border-cyber-700/50">
+            <div class="w-8 h-8 mr-3 flex items-center justify-center">
+                <img src="../assets/img/logo-transparent.png" alt="SHA Logo" class="sidebar-logo w-full h-full object-contain">
+                <div class="logo-beam"></div>
+            </div>
+            <span class="text-xl font-bold text-white tracking-wider">SHA</span>
+        </div>
+
+        <nav class="flex-1 px-4 py-5 space-y-0.5 overflow-y-auto">
+            <p class="text-gray-600 text-[10px] uppercase tracking-widest font-semibold px-4 mb-2">Main</p>
+
+            <a href="../dashboard/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-chart-line w-4 group-hover:text-blue-400 transition-colors"></i>
+                <span>Command Center</span>
+            </a>
+            <a href="../email/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-envelope w-4 group-hover:text-blue-400 transition-colors"></i>
+                <span>Email Analyzer</span>
+            </a>
+            <a href="../history/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-clock-rotate-left w-4 group-hover:text-blue-400 transition-colors"></i>
+                <span>Scan History</span>
+            </a>
+            <a href="../reports/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-file-pdf w-4 group-hover:text-blue-400 transition-colors"></i>
+                <span>Reports</span>
+            </a>
+
+            <p class="text-gray-600 text-[10px] uppercase tracking-widest font-semibold px-4 mb-2 mt-5">Enterprise</p>
+            <a href="../enterprise/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-briefcase w-4 group-hover:text-violet-400 transition-colors"></i>
+                <span>Enterprise Hub</span>
+                <span class="ml-auto text-[10px] bg-violet-500/15 text-violet-400 border border-violet-500/25 px-1.5 py-0.5 rounded-full">Pro</span>
+            </a>
+            <a href="../billing/index.html" class="nav-active flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all text-sm font-medium">
+                <i class="fa-solid fa-credit-card w-4 icon-blue"></i>
+                <span>Billing</span>
+            </a>
+
+            <p class="text-gray-600 text-[10px] uppercase tracking-widest font-semibold px-4 mb-2 mt-5">System</p>
+            <a href="../admin/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-shield-halved w-4 group-hover:text-blue-400 transition-colors"></i>
+                <span>Admin Panel</span>
+            </a>
+            <a href="../settings/index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white hover:bg-cyber-700/50 rounded-lg transition-all group text-sm font-medium">
+                <i class="fa-solid fa-gear w-4 group-hover:text-blue-400 transition-colors"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-cyber-700/50">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400 text-sm font-bold flex-shrink-0">
+                    <i class="fa-solid fa-user text-xs"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p id="navUsername" class="text-sm font-semibold text-white truncate">Operative</p>
+                    <p id="sidebarRoleLabel" class="text-[10px] text-gray-500 uppercase tracking-widest">System Admin</p>
+                </div>
+                <button id="logoutBtn" class="text-gray-500 hover:text-red-400 transition-colors ml-1">
+                    <i class="fa-solid fa-power-off text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 flex flex-col h-full overflow-y-auto">
+        <header class="h-16 flex items-center justify-between px-8 border-b border-cyber-700 glass-panel sticky top-0 z-30">
+            <div><h2 class="text-lg font-semibold text-white">Billing & Subscription</h2><p class="text-xs text-gray-500">Manage your plan · Powered by Razorpay</p></div>
+            <div id="currentPlanBadge" class="text-xs bg-gray-500/10 text-gray-400 border border-gray-700 px-3 py-1.5 rounded-full">Loading plan...</div>
+        </header>
+
+        <div class="p-8 space-y-8">
+            <!-- Current Usage -->
+            <div class="glass-panel rounded-xl p-6 border border-cyber-700">
+                <h3 class="text-base font-semibold text-white mb-4">Current Usage</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="text-center p-4 bg-cyber-800/50 rounded-xl">
+                        <p class="text-2xl font-bold text-white" id="usageScans">—</p>
+                        <p class="text-xs text-gray-400 mt-1">Total Scans</p>
+                    </div>
+                    <div class="text-center p-4 bg-cyber-800/50 rounded-xl">
+                        <p class="text-2xl font-bold text-red-400" id="usageThreats">—</p>
+                        <p class="text-xs text-gray-400 mt-1">Threats Found</p>
+                    </div>
+                    <div class="text-center p-4 bg-cyber-800/50 rounded-xl">
+                        <p class="text-2xl font-bold text-violet-400" id="usageCampaigns">—</p>
+                        <p class="text-xs text-gray-400 mt-1">Campaigns</p>
+                    </div>
+                    <div class="text-center p-4 bg-cyber-800/50 rounded-xl">
+                        <p class="text-2xl font-bold text-blue-400" id="usageWebhooks">—</p>
+                        <p class="text-xs text-gray-400 mt-1">SIEM Webhooks</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pricing Plans -->
+            <div>
+                <h3 class="text-base font-semibold text-white mb-5">Choose Your Plan</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Free -->
+                    <div class="plan-card glass-panel rounded-2xl p-6 border border-cyber-700">
+                        <div class="mb-5">
+                            <h4 class="text-lg font-bold text-white">Free</h4>
+                            <p class="text-3xl font-bold text-white mt-2">$0 <span class="text-sm text-gray-400 font-normal">/month</span></p>
+                            <p class="text-sm text-gray-400 mt-2">For individuals exploring SHA.</p>
+                        </div>
+                        <ul class="space-y-2.5 mb-6 text-sm">
+                            <li class="flex items-center gap-2 text-gray-300"><i class="fa-solid fa-check text-green-400 w-4"></i> 10 URL scans/day</li>
+                            <li class="flex items-center gap-2 text-gray-300"><i class="fa-solid fa-check text-green-400 w-4"></i> 10 Email scans/day</li>
+                            <li class="flex items-center gap-2 text-gray-300"><i class="fa-solid fa-check text-green-400 w-4"></i> Basic threat intel</li>
+                            <li class="flex items-center gap-2 text-gray-500"><i class="fa-solid fa-xmark text-gray-600 w-4"></i> No Visual Engine</li>
+                            <li class="flex items-center gap-2 text-gray-500"><i class="fa-solid fa-xmark text-gray-600 w-4"></i> No API access</li>
+                            <li class="flex items-center gap-2 text-gray-500"><i class="fa-solid fa-xmark text-gray-600 w-4"></i> No Simulations</li>
+                        </ul>
+                        <button class="w-full py-2.5 rounded-xl border border-gray-700 text-gray-400 text-sm font-medium cursor-default">Current Plan</button>
+                    </div>
+
+                    <!-- Pro (Popular) -->
+                    <div class="plan-card plan-popular rounded-2xl p-6 border-2 border-blue-500 relative">
+                        <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-blue-500 text-white text-xs font-bold px-3 py-1 rounded-full">MOST POPULAR</div>
+                        <div class="mb-5">
+                            <h4 class="text-lg font-bold text-white">Pro</h4>
+                            <p class="text-3xl font-bold text-white mt-2">₹100 <span class="text-sm text-gray-400 font-normal">/month</span></p>
+                            <p class="text-sm text-gray-400 mt-2">For security professionals & teams.</p>
+                        </div>
+                        <ul class="space-y-2.5 mb-6 text-sm">
+                            <li class="flex items-center gap-2 text-gray-300"><i class="fa-solid fa-check text-blue-400 w-4"></i> Unlimited scans</li>
+                            <li class="flex items-center gap-2 text-gray-300"><i class="fa-solid fa-check text-blue-400 w-4"></i> Visual Engine (Screenshots)</li>
+                            <li class="flex items-center gap-2 text-gray-300"><i class="fa-solid fa-check text-blue-400 w-4"></i> Full threat intel suite</li>
+                            <li class="flex items-center gap-2 text-gray-300"><i class="fa-solid fa-check text-blue-400 w-4"></i> PDF report exports</li>
+                            <li class="flex items-center gap-2 text-gray-300"><i class="fa-solid fa-check text-blue-400 w-4"></i> REST API access</li>
+                            <li class="flex items-center gap-2 text-gray-500"><i class="fa-solid fa-xmark text-gray-600 w-4"></i> No Phishing Simulator</li>
+                        </ul>
+                        <button onclick="upgradePlan('pro')" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-lg shadow-blue-500/20 transition-all">Upgrade to Pro</button>
+                    </div>
+
+                    <!-- Enterprise -->
+                    <div class="plan-card glass-panel rounded-2xl p-6 border border-violet-500/30 relative" style="background: linear-gradient(135deg, rgba(139,92,246,0.08), rgba(28,30,46,0.7));">
+                        <div class="mb-5">
+                            <h4 class="text-lg font-bold text-white flex items-center gap-2"><i class="fa-solid fa-crown text-yellow-400 text-sm"></i> Enterprise</h4>
+                            <p class="text-3xl font-bold text-white mt-2">₹250 <span class="text-sm text-gray-400 font-normal">/month</span></p>
+                            <p class="text-sm text-gray-400 mt-2">For CISOs & large security teams.</p>
+                        </div>
+                        <ul class="space-y-2.5 mb-6 text-sm">
+                            <li class="flex items-center gap-2 text-gray-300"><i class="fa-solid fa-check text-violet-400 w-4"></i> Everything in Pro</li>
+                            <li class="flex items-center gap-2 text-gray-300"><i class="fa-solid fa-check text-violet-400 w-4"></i> Phishing Simulator</li>
+                            <li class="flex items-center gap-2 text-gray-300"><i class="fa-solid fa-check text-violet-400 w-4"></i> Inbox Integration (M365/GWS)</li>
+                            <li class="flex items-center gap-2 text-gray-300"><i class="fa-solid fa-check text-violet-400 w-4"></i> SIEM Webhook Dispatch</li>
+                            <li class="flex items-center gap-2 text-gray-300"><i class="fa-solid fa-check text-violet-400 w-4"></i> Priority SOC Support</li>
+                            <li class="flex items-center gap-2 text-gray-300"><i class="fa-solid fa-check text-violet-400 w-4"></i> Custom Integrations</li>
+                        </ul>
+                        <button onclick="upgradePlan('enterprise')" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold shadow-lg shadow-violet-500/20 transition-all">Upgrade to Enterprise</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Billing Info Note -->
+            <div class="glass-panel rounded-xl p-5 border border-cyber-700 flex items-start gap-4">
+                <div class="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400 shrink-0"><i class="fa-solid fa-credit-card text-xl"></i></div>
+                <div>
+                    <h4 class="font-semibold text-white text-sm">Payments secured by Razorpay</h4>
+                    <p class="text-xs text-gray-400 mt-1">All transactions are encrypted and processed securely by Razorpay. We support UPI, NetBanking, and all major cards. SHA never stores your payment card details.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="../assets/js/aegis_api.js?v=5"></script>
+    <script>
+        const API = _API_HOST + '/api/v1';
+
+        async function loadUsage() {
+            const token = localStorage.getItem('access_token');
+            try {
+                const r = await fetch(`${API}/reports/stats`, {
+            credentials: "include", headers: { Authorization: `Bearer ${token}` } });
+                const d = await r.json();
+                document.getElementById('usageScans').textContent = d.total_scans ?? '—';
+                document.getElementById('usageThreats').textContent = (d.phishing_count ?? 0) + (d.suspicious_count ?? 0);
+                const badge = document.getElementById('currentPlanBadge');
+                badge.textContent = 'Free Plan';
+                badge.className = 'text-xs bg-gray-500/10 text-gray-400 border border-gray-700 px-3 py-1.5 rounded-full';
+            } catch {}
+            try {
+                const wRes = await fetch(`${API}/enterprise/siem/webhooks`, {
+            credentials: "include", headers: { Authorization: `Bearer ${localStorage.getItem('access_token')}` } });
+                const wData = await wRes.json();
+                document.getElementById('usageWebhooks').textContent = (wData.webhooks || []).length;
+            } catch { document.getElementById('usageWebhooks').textContent = '0'; }
+            try {
+                const cRes = await fetch(`${API}/enterprise/simulations/campaigns`, {
+            credentials: "include", headers: { Authorization: `Bearer ${localStorage.getItem('access_token')}` } });
+                const cData = await cRes.json();
+                document.getElementById('usageCampaigns').textContent = (cData.campaigns || []).length;
+            } catch { document.getElementById('usageCampaigns').textContent = '0'; }
+        }
+
+        async function upgradePlan(tier) {
+            const token = localStorage.getItem('access_token');
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = 'Initializing...';
+            btn.disabled = true;
+
+            try {
+                // Let backend create Razorpay Subscription
+                // In a real app, 'tier' would map to a plan_id. For now we pass tier.
+                const res = await fetch(`${API}/billing/checkout`, {
+            credentials: "include", 
+                    method: 'POST', 
+                    headers: { 
+                        Authorization: `Bearer ${token}`, 
+                        'Content-Type': 'application/json' 
+                    }, 
+                    body: JSON.stringify({ tier: tier }) 
+                });
+                
+                const data = await res.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                if (data.subscription_id) { 
+                    // Launch Razorpay Popup
+                    var options = {
+                        "key": data.key_id, // Enter the Key ID generated from the Dashboard
+                        "subscription_id": data.subscription_id,
+                        "name": "SHA Phishing Detection",
+                        "description": tier.toUpperCase() + " Plan Upgrade",
+                        "image": "", // Replaced hardcoded placeholder with empty (Razorpay default)
+                        "handler": function (response){
+                            alert(`Success! Payment ID: ${response.razorpay_payment_id}. Your account will be upgraded momentarily.`);
+                            window.location.reload();
+                        },
+                        "prefill": {
+                            "name": "Customer",
+                            "email": "customer@example.com",
+                            "contact": "9999999999"
+                        },
+                        "theme": {
+                            "color": "#3b82f6"
+                        }
+                    };
+                    var rzp1 = new Razorpay(options);
+                    rzp1.on('payment.failed', function (response){
+                            alert(`Payment Failed: ${response.error.description}`);
+                    });
+                    rzp1.open();
+                } else { 
+                    alert('Could not initialize Razorpay. Check backend configuration.'); 
+                }
+            } catch(e) { 
+                alert('Billing error: ' + e.message); 
+            } finally {
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadUsage);
+    </script>
+</body>
+</html>

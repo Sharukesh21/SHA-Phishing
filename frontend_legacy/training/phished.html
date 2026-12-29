@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Awareness Training | You've Been Phished</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0f;
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 50% at 20% 10%, rgba(239,68,68,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 80%, rgba(245,158,11,0.06) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 720px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Hook animation */
+        .hook-icon {
+            font-size: 80px;
+            display: block;
+            margin-bottom: 8px;
+            animation: swing 2s ease-in-out infinite;
+            filter: drop-shadow(0 0 30px rgba(239,68,68,0.5));
+        }
+        @keyframes swing {
+            0%, 100% { transform: rotate(-8deg); }
+            50%       { transform: rotate(8deg); }
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(239,68,68,0.12);
+            border: 1px solid rgba(239,68,68,0.3);
+            color: #f87171;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 6px 16px;
+            border-radius: 100px;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #f87171 0%, #fbbf24 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #94a3b8;
+            margin-bottom: 40px;
+            line-height: 1.7;
+        }
+
+        /* Alert box */
+        .alert-box {
+            background: rgba(239,68,68,0.08);
+            border: 1px solid rgba(239,68,68,0.25);
+            border-radius: 16px;
+            padding: 28px 32px;
+            margin-bottom: 32px;
+            text-align: left;
+        }
+        .alert-box h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #f87171;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .alert-box p {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            line-height: 1.7;
+        }
+        .alert-box p strong { color: #e2e8f0; }
+
+        /* Tip cards */
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 36px;
+            text-align: left;
+        }
+        .tip-card {
+            background: rgba(15,23,42,0.8);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 14px;
+            padding: 20px;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+        .tip-card:hover {
+            border-color: rgba(99,102,241,0.4);
+            transform: translateY(-2px);
+        }
+        .tip-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+        .tip-icon.red    { background: rgba(239,68,68,0.1);  color: #f87171; }
+        .tip-icon.amber  { background: rgba(245,158,11,0.1); color: #fbbf24; }
+        .tip-icon.blue   { background: rgba(99,102,241,0.1); color: #818cf8; }
+        .tip-icon.green  { background: rgba(34,197,94,0.1);  color: #4ade80; }
+        .tip-card h4 { font-size: 0.85rem; font-weight: 600; color: #e2e8f0; margin-bottom: 6px; }
+        .tip-card p  { font-size: 0.8rem; color: #64748b; line-height: 1.6; }
+
+        /* Progress / steps */
+        .what-happened {
+            background: rgba(15,23,42,0.8);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 16px;
+            padding: 28px 32px;
+            margin-bottom: 32px;
+            text-align: left;
+        }
+        .what-happened h3 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .step {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .step:last-child { margin-bottom: 0; }
+        .step-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(239,68,68,0.15);
+            border: 1px solid rgba(239,68,68,0.3);
+            color: #f87171;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .step-text { font-size: 0.875rem; color: #94a3b8; line-height: 1.6; }
+        .step-text strong { color: #e2e8f0; }
+
+        /* CTA */
+        .cta-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 14px 32px;
+            border-radius: 12px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.2s;
+            box-shadow: 0 8px 30px rgba(99,102,241,0.3);
+        }
+        .cta-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .footer-note {
+            margin-top: 28px;
+            font-size: 0.78rem;
+            color: #475569;
+            line-height: 1.7;
+        }
+
+        /* Pulse ring on icon */
+        .icon-wrap {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 24px;
+        }
+        .pulse-ring {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120px; height: 120px;
+            border-radius: 50%;
+            border: 2px solid rgba(239,68,68,0.3);
+            animation: pulse 2s ease-out infinite;
+        }
+        .pulse-ring:nth-child(2) { animation-delay: 0.6s; }
+        .pulse-ring:nth-child(3) { animation-delay: 1.2s; }
+        @keyframes pulse {
+            0%   { transform: translate(-50%,-50%) scale(0.8); opacity: 1; }
+            100% { transform: translate(-50%,-50%) scale(2.2); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <div class="icon-wrap">
+            <span class="pulse-ring"></span>
+            <span class="pulse-ring"></span>
+            <span class="pulse-ring"></span>
+            <span class="hook-icon">🎣</span>
+        </div>
+
+        <div class="badge"><i class="fa-solid fa-triangle-exclamation"></i> Security Awareness Training</div>
+
+        <h1>You've Been Phished!</h1>
+
+        <p class="subtitle">
+            Don't worry — this was a <strong style="color:#e2e8f0">controlled simulation</strong> run by your IT Security Team.<br>
+            No real data was stolen. But in a real attack, clicking that link could have been catastrophic.
+        </p>
+
+        <!-- What just happened -->
+        <div class="what-happened">
+            <h3><i class="fa-solid fa-magnifying-glass" style="color:#818cf8"></i> What Just Happened?</h3>
+            <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-text">You received an email with subject <strong>"Security Alert: Verify Your Account"</strong> — designed to create urgency and panic.</div>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-text">The email appeared to come from a trusted sender — a classic <strong>spoofing technique</strong> used by real attackers.</div>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-text">You clicked the <strong>"Verify My Account"</strong> button without verifying the link's destination — the most dangerous step in a phishing attack.</div>
+            </div>
+            <div class="step">
+                <div class="step-num">4</div>
+                <div class="step-text">In a real attack, this click would have taken you to a <strong>fake login page</strong> to steal your credentials or install malware.</div>
+            </div>
+        </div>
+
+        <!-- Alert box -->
+        <div class="alert-box">
+            <h3><i class="fa-solid fa-shield-halved"></i> How to Spot Phishing Emails</h3>
+            <p>
+                <strong>Check the sender's email address carefully</strong> — attackers use lookalike domains (e.g. <code style="color:#f87171">support@g00gle.com</code>).<br><br>
+                <strong>Hover over links before clicking</strong> — see the real URL in your browser's status bar.<br><br>
+                <strong>Urgency is a red flag</strong> — phrases like "Immediate action required" or "Your account will be suspended" are designed to bypass your rational thinking.<br><br>
+                <strong>When in doubt, contact IT directly</strong> — never click links in emails to verify accounts. Go directly to the website instead.
+            </p>
+        </div>
+
+        <!-- Tips grid -->
+        <div class="tips-grid">
+            <div class="tip-card">
+                <div class="tip-icon red"><i class="fa-solid fa-link-slash"></i></div>
+                <h4>Verify Links</h4>
+                <p>Hover over any link to see its real destination before clicking.</p>
+            </div>
+            <div class="tip-card">
+                <div class="tip-icon amber"><i class="fa-solid fa-clock"></i></div>
+                <h4>Slow Down</h4>
+                <p>Urgency is a manipulation tactic. Take a breath before clicking anything.</p>
+            </div>
+            <div class="tip-card">
+                <div class="tip-icon blue"><i class="fa-solid fa-envelope-open-text"></i></div>
+                <h4>Check the Sender</h4>
+                <p>Read the full email address, not just the display name.</p>
+            </div>
+            <div class="tip-card">
+                <div class="tip-icon green"><i class="fa-solid fa-phone"></i></div>
+                <h4>Call to Confirm</h4>
+                <p>If unsure, call your IT team directly. Never use contact info from the email.</p>
+            </div>
+        </div>
+
+        <a href="/" class="cta-btn">
+            <i class="fa-solid fa-shield-check"></i>
+            I Understand — Take Me to Safety
+        </a>
+
+        <p class="footer-note">
+            This simulation was run by your IT Security Team to improve organizational security awareness.<br>
+            Your click has been recorded anonymously for training purposes only. No personal data was accessed.<br><br>
+            Questions? Contact your IT Security department.
+        </p>
+    </div>
+</body>
+</html>
