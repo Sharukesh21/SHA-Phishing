@@ -268,21 +268,21 @@ def explain_scan():
     data = request.get_json() or {}
     scan_id = data.get('scan_id')
 
-    if scan_id:
-        scan = Scan.query.filter_by(id=int(scan_id), user_id=user_id).first()
-        if not scan:
-            return jsonify({"error": "Scan not found"}), 404
-        verdict = getattr(scan, 'status', 'unknown') or 'unknown'
-        risk_score = getattr(scan, 'confidence', None)
-        indicators = getattr(scan, 'explanation', None) or []
-        if not isinstance(indicators, list):
-            indicators = [str(indicators)] if indicators else []
-    else:
-        verdict = str(data.get('verdict', 'unknown'))
-        risk_score = data.get('risk_score')
-        indicators = data.get('indicators') or []
-        if not isinstance(indicators, list):
-            indicators = []
+    if not scan_id:
+        return jsonify({"error": "scan_id is required"}), 400
+
+    scan = Scan.query.filter_by(id=int(scan_id), user_id=user_id).first()
+    if not scan:
+        return jsonify({"error": "Scan not found"}), 404
+
+    details = getattr(scan, 'details', None) or {}
+    if not isinstance(details, dict):
+        details = {}
+
+    verdict = getattr(scan, 'status', 'unknown') or 'unknown'
+    risk_score = getattr(scan, 'risk_score', None)
+    raw_expl = details.get('explanation') or []
+    indicators = raw_expl if isinstance(raw_expl, list) else ([str(raw_expl)] if raw_expl else [])
 
     evidence = [
         {

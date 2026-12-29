@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { apiRequest } from '@/services/api/client';
 import { ScanJobResponse } from '@/types/api';
 import { Button, Card, CardContent, CardHeader, CardTitle, RiskMeter, StatusBadge } from '@/components/ui';
 
@@ -12,6 +13,35 @@ interface ScanResultViewProps {
 
 export function ScanResultView({ result, scanType, targetLabel, onReset }: ScanResultViewProps) {
   const [copied, setCopied] = useState(false);
+  const [aiSummary, setAiSummary] = useState<string>('');
+  const [timeline, setTimeline] = useState<Array<{ id: string; description: string; timestamp?: string }>>([]);
+
+  const scanId = result.scan_id ?? result.id;
+
+  useEffect(() => {
+    if (!scanId) return;
+    let active = true;
+    void apiRequest<{ summary?: string }>('/scan/explain', {
+      method: 'POST',
+      body: JSON.stringify({ scan_id: scanId }),
+    })
+      .then((res) => {
+        if (active && res.summary) setAiSummary(res.summary);
+      })
+      .catch(() => {});
+
+    void apiRequest<{ events?: Array<{ id: string; description: string; timestamp?: string }> }>(
+      `/scan/${String(scanId)}/timeline`,
+    )
+      .then((res) => {
+        if (active && Array.isArray(res.events)) setTimeline(res.events);
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [scanId]);
 
   const rawScore = result.risk_score ?? result.score;
   const score = rawScore !== undefined && rawScore !== null ? Number(rawScore) : null;
@@ -91,17 +121,34 @@ export function ScanResultView({ result, scanType, targetLabel, onReset }: ScanR
         )}
 
         <div className="rounded-lg border border-border bg-canvas p-3 text-xs">
-          <span className="font-semibold text-slate-300">Plain-Language Summary: </span>
+          <span className="font-semibold text-slate-300">Verified Summary: </span>
           <span className="text-slate-400">
-            {badgeStatus === 'malicious'
-              ? 'This target exhibits strong phishing or malicious indicators. Do not open or trust it.'
-              : badgeStatus === 'suspicious'
-                ? 'This target shows suspicious characteristics. Verify the sender or domain independently.'
-                : badgeStatus === 'safe'
-                  ? 'No known phishing indicators were detected in this scan.'
-                  : 'The scan returned an inconclusive status.'}
+            {aiSummary ||
+              (badgeStatus === 'malicious'
+                ? 'This target exhibits strong phishing or malicious indicators. Do not open or trust it.'
+                : badgeStatus === 'suspicious'
+                  ? 'This target shows suspicious characteristics. Verify the sender or domain independently.'
+                  : badgeStatus === 'safe'
+                    ? 'No known phishing indicators were detected in this scan.'
+                    : 'The scan returned an inconclusive status.')}
           </span>
         </div>
+
+        {timeline.length > 0 && (
+          <div className="space-y-2">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Investigation Timeline
+            </h4>
+            <ul className="space-y-1 text-xs text-slate-400">
+              {timeline.map((ev) => (
+                <li key={ev.id} className="flex justify-between">
+                  <span>{ev.description}</span>
+                  {ev.timestamp && <span className="font-mono text-slate-500">{ev.timestamp}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-2 border-t border-border pt-4">
           <Button variant="secondary" size="sm" onClick={handleCopy}>

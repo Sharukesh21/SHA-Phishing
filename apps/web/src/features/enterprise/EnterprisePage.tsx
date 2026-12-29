@@ -42,7 +42,7 @@ export function EnterprisePage() {
   const [webhookProvider, setWebhookProvider] = useState('custom');
   const [webhookUrl, setWebhookUrl] = useState('');
   const [simName, setSimName] = useState('');
-  const [simTemplate, setSimTemplate] = useState('password_reset');
+  const [simTemplate, setSimTemplate] = useState('Password Reset Request');
   const [simTargets, setSimTargets] = useState('');
   const [loading, setLoading] = useState(true);
 
@@ -238,9 +238,11 @@ export function EnterprisePage() {
                   onChange={(e) => setSimTemplate(e.target.value)}
                   className="rounded-lg border border-border bg-canvas px-2 py-2 text-xs text-slate-200 focus:outline-none"
                 >
-                  <option value="password_reset">Password Reset</option>
-                  <option value="invoice_urgent">Urgent Invoice</option>
-                  <option value="hr_policy">HR Policy</option>
+                  <option value="Password Reset Request">Password Reset Request</option>
+                  <option value="CEO Wire Transfer">CEO Wire Transfer</option>
+                  <option value="Package Delivery">Package Delivery</option>
+                  <option value="Microsoft 365 Login">Microsoft 365 Login</option>
+                  <option value="IT Security Alert">IT Security Alert</option>
                 </select>
               </div>
               <div className="flex gap-2">
