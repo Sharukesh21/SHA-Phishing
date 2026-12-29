@@ -27,18 +27,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Python dependencies first (layer caching — only re-runs when requirements change)
-COPY backend/requirements.txt .
+COPY backend_legacy/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy backend source
-COPY backend/ .
-
-# Copy ML model files (saved_models directory)
-# In production, mount via Docker volume to avoid rebuilding on model updates.
-COPY backend/app/ml/saved_models/ /app/app/ml/saved_models/
-
-# Copy datasets (needed for training scripts — not loaded at runtime)
-COPY datasets/ /datasets/
+COPY backend_legacy/ .
 
 # Copy entrypoint script and fix line endings + permissions
 COPY docker/entrypoint.sh /entrypoint.sh
