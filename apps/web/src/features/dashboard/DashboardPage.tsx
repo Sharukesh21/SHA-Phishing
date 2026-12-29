@@ -7,9 +7,10 @@ import { OnboardingBanner } from '@/features/dashboard/OnboardingBanner';
 
 interface DashboardStats {
   total_scans?: number;
-  phishing_detected?: number;
+  phishing_count?: number;
+  suspicious_count?: number;
+  safe_count?: number;
   safe_urls?: number;
-  suspicious_urls?: number;
 }
 
 export function DashboardPage() {
@@ -73,7 +74,7 @@ export function DashboardPage() {
                 <CardTitle>Phishing Detected</CardTitle>
               </CardHeader>
               <CardContent className="text-2xl font-semibold text-risk-malicious">
-                {stats?.phishing_detected ?? 0}
+                {stats?.phishing_count ?? 0}
               </CardContent>
             </Card>
           </Link>
@@ -83,7 +84,7 @@ export function DashboardPage() {
                 <CardTitle>Suspicious</CardTitle>
               </CardHeader>
               <CardContent className="text-2xl font-semibold text-risk-suspicious">
-                {stats?.suspicious_urls ?? 0}
+                {stats?.suspicious_count ?? 0}
               </CardContent>
             </Card>
           </Link>
@@ -93,7 +94,7 @@ export function DashboardPage() {
                 <CardTitle>Safe</CardTitle>
               </CardHeader>
               <CardContent className="text-2xl font-semibold text-risk-safe">
-                {stats?.safe_urls ?? 0}
+                {stats?.safe_count ?? stats?.safe_urls ?? 0}
               </CardContent>
             </Card>
           </Link>

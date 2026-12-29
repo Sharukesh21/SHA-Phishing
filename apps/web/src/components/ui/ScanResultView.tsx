@@ -13,7 +13,8 @@ interface ScanResultViewProps {
 export function ScanResultView({ result, scanType, targetLabel, onReset }: ScanResultViewProps) {
   const [copied, setCopied] = useState(false);
 
-  const score = Number(result.risk_score ?? result.score ?? 0);
+  const rawScore = result.risk_score ?? result.score;
+  const score = rawScore !== undefined && rawScore !== null ? Number(rawScore) : null;
   const confidence = result.confidence !== undefined ? Number(result.confidence) : null;
   const verdict = String(result.verdict ?? result.prediction ?? 'unknown').toLowerCase();
   const badgeStatus =
@@ -31,7 +32,7 @@ export function ScanResultView({ result, scanType, targetLabel, onReset }: ScanR
       ? (result.reasons as string[])
       : [];
 
-  const summaryText = `SHA Core ${scanType} Scan\nTarget: ${targetLabel ?? 'N/A'}\nVerdict: ${verdict}\nRisk Score: ${score}/100`;
+  const summaryText = `SHA Core ${scanType} Scan\nTarget: ${targetLabel ?? 'N/A'}\nVerdict: ${verdict}\nRisk Score: ${score !== null ? `${score}/100` : 'Unavailable'}`;
 
   async function handleCopy() {
     await navigator.clipboard?.writeText(summaryText);
@@ -51,7 +52,11 @@ export function ScanResultView({ result, scanType, targetLabel, onReset }: ScanR
         <StatusBadge status={badgeStatus} label={verdict} />
       </CardHeader>
       <CardContent className="space-y-5">
-        <RiskMeter score={score} />
+        {score !== null && !Number.isNaN(score) ? (
+          <RiskMeter score={score} />
+        ) : (
+          <p className="text-xs text-slate-400">Risk Score: Unavailable</p>
+        )}
 
         <div className="grid gap-3 text-xs text-slate-400 sm:grid-cols-3">
           <div>
@@ -67,7 +72,7 @@ export function ScanResultView({ result, scanType, targetLabel, onReset }: ScanR
           <div>
             <span className="block text-slate-500">Timestamp</span>
             <span className="font-medium text-slate-200">
-              {result.created_at ? String(result.created_at) : new Date().toLocaleString()}
+              {result.created_at ? String(result.created_at) : 'Unavailable'}
             </span>
           </div>
         </div>
