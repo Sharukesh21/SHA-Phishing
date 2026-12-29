@@ -5,5 +5,13 @@
   "scope": "/",
   "display": "standalone",
   "theme_color": "#0B0F17",
-  "background_color": "#0B0F17"
+  "background_color": "#0B0F17",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

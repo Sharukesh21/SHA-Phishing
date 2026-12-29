@@ -1,6 +1,8 @@
-const CACHE_NAME = 'sha-core-static-v1';
+const CACHE_NAME = 'sha-core-static-v2';
+const STATIC_ALLOWLIST = ['/', '/index.html', '/offline.html', '/manifest.webmanifest', '/icon.svg'];
 
-self.addEventListener('install', () => {
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ALLOWLIST)));
   self.skipWaiting();
 });
 
@@ -25,12 +27,12 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(event.request)
       .then((response) => {
-        if (response.ok && url.origin === self.location.origin) {
+        if (response.ok && url.origin === self.location.origin && STATIC_ALLOWLIST.includes(url.pathname)) {
           const clone = response.clone();
           void caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
         return response;
       })
-      .catch(() => caches.match(event.request)),
+      .catch(async () => (await caches.match(event.request)) || caches.match('/offline.html')),
   );
 });

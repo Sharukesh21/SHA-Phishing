@@ -261,13 +261,28 @@ def get_scan_result(job_id):
 @scanner_bp.route('/explain', methods=['POST'])
 @jwt_required()
 def explain_scan():
-    """Generate a structured explanation grounded in verified scan evidence."""
+    """Generate a structured explanation grounded in verified DB scan evidence."""
+    from datetime import datetime
+    from app.models.scan import Scan
+    user_id = int(get_jwt_identity())
     data = request.get_json() or {}
-    verdict = str(data.get('verdict', 'unknown'))
-    risk_score = data.get('risk_score')
-    indicators = data.get('indicators') or []
-    if not isinstance(indicators, list):
-        indicators = []
+    scan_id = data.get('scan_id')
+
+    if scan_id:
+        scan = Scan.query.filter_by(id=int(scan_id), user_id=user_id).first()
+        if not scan:
+            return jsonify({"error": "Scan not found"}), 404
+        verdict = getattr(scan, 'status', 'unknown') or 'unknown'
+        risk_score = getattr(scan, 'confidence', None)
+        indicators = getattr(scan, 'explanation', None) or []
+        if not isinstance(indicators, list):
+            indicators = [str(indicators)] if indicators else []
+    else:
+        verdict = str(data.get('verdict', 'unknown'))
+        risk_score = data.get('risk_score')
+        indicators = data.get('indicators') or []
+        if not isinstance(indicators, list):
+            indicators = []
 
     evidence = [
         {
@@ -297,6 +312,7 @@ def explain_scan():
 @jwt_required()
 def get_scan_timeline(scan_id):
     """Return chronological persisted scan events for an owned scan."""
+    from datetime import datetime
     from app.models.scan import Scan
     user_id = int(get_jwt_identity())
     scan = Scan.query.filter_by(id=scan_id, user_id=user_id).first()
@@ -317,7 +333,7 @@ def get_scan_timeline(scan_id):
             "type": "completed",
             "timestamp": ts,
             "status": "complete",
-            "description": f"Verdict recorded: {getattr(scan, 'verdict', 'unknown')}",
+            "description": f"Verdict recorded: {getattr(scan, 'status', 'unknown')}",
         },
     ]
     return jsonify({"scan_id": scan.id, "events": events}), 200

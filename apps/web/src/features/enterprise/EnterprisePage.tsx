@@ -42,6 +42,8 @@ export function EnterprisePage() {
   const [webhookProvider, setWebhookProvider] = useState('custom');
   const [webhookUrl, setWebhookUrl] = useState('');
   const [simName, setSimName] = useState('');
+  const [simTemplate, setSimTemplate] = useState('password_reset');
+  const [simTargets, setSimTargets] = useState('');
   const [loading, setLoading] = useState(true);
 
   async function loadEnterprise() {
@@ -113,14 +115,26 @@ export function EnterprisePage() {
   async function handleCreateSimulation(e: FormEvent) {
     e.preventDefault();
     setActionError('');
-    if (!simName.trim()) return;
+    const targets = simTargets
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (!simName.trim() || targets.length === 0) {
+      setActionError('Campaign name and at least one target email are required.');
+      return;
+    }
     try {
       await apiRequest(API_ENDPOINTS.v1.simulations, {
         namespace: 'v1',
         method: 'POST',
-        body: JSON.stringify({ name: simName.trim() }),
+        body: JSON.stringify({
+          name: simName.trim(),
+          template: simTemplate,
+          target_emails: targets,
+        }),
       });
       setSimName('');
+      setSimTargets('');
       await loadEnterprise();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Failed to create simulation.');
@@ -210,14 +224,34 @@ export function EnterprisePage() {
             <CardTitle>Phishing Simulations ({simulations.length})</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-xs text-slate-400">
-            <form onSubmit={handleCreateSimulation} className="flex gap-2">
-              <Input
-                placeholder="Campaign name"
-                value={simName}
-                onChange={(e) => setSimName(e.target.value)}
-                required
-              />
-              <Button type="submit" size="sm" className="shrink-0">Create</Button>
+            <form onSubmit={handleCreateSimulation} className="space-y-2">
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Campaign name"
+                  value={simName}
+                  onChange={(e) => setSimName(e.target.value)}
+                  required
+                />
+                <select
+                  aria-label="Simulation template"
+                  value={simTemplate}
+                  onChange={(e) => setSimTemplate(e.target.value)}
+                  className="rounded-lg border border-border bg-canvas px-2 py-2 text-xs text-slate-200 focus:outline-none"
+                >
+                  <option value="password_reset">Password Reset</option>
+                  <option value="invoice_urgent">Urgent Invoice</option>
+                  <option value="hr_policy">HR Policy</option>
+                </select>
+              </div>
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Target emails (comma-separated)"
+                  value={simTargets}
+                  onChange={(e) => setSimTargets(e.target.value)}
+                  required
+                />
+                <Button type="submit" size="sm" className="shrink-0">Create</Button>
+              </div>
             </form>
             {simError ? (
               <p role="alert" className="text-red-400">{simError}</p>
