@@ -35,3 +35,4 @@ numpy==1.26.4
 joblib==1.4.0
 razorpay==1.4.1
 psycopg2-binary==2.9.9
+Flask-SocketIO==5.3.6
