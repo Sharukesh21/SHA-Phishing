@@ -4,7 +4,12 @@ import { AppShell } from '@/components/layout/AppShell';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { RegisterPage } from '@/features/auth/RegisterPage';
 import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage';
-import { OnboardingBanner } from '@/features/dashboard/OnboardingBanner';
+import { DashboardPage } from '@/features/dashboard/DashboardPage';
+import { ScannerPage } from '@/features/scanner/ScannerPage';
+import { EmailPage } from '@/features/email/EmailPage';
+import { HistoryPage } from '@/features/history/HistoryPage';
+import { ReportsPage } from '@/features/reports/ReportsPage';
+import { SettingsPage } from '@/features/settings/SettingsPage';
 
 function ProtectedRoute() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -25,14 +30,10 @@ function ProtectedRoute() {
   );
 }
 
-function PlaceholderPage({ title, showOnboarding = false }: { title: string; showOnboarding?: boolean }) {
+function StatusPage({ title }: { title: string }) {
   return (
-    <div>
-      {showOnboarding && <OnboardingBanner />}
-      <div className="rounded-xl border border-border bg-surface p-6">
-        <h2 className="text-lg font-semibold text-slate-100">{title}</h2>
-        <p className="mt-1 text-sm text-slate-400">Ready for feature implementation.</p>
-      </div>
+    <div className="flex min-h-screen items-center justify-center bg-canvas p-6 text-slate-100">
+      <h1 className="text-xl font-semibold">{title}</h1>
     </div>
   );
 }
@@ -40,28 +41,26 @@ function PlaceholderPage({ title, showOnboarding = false }: { title: string; sho
 export function AppRouter() {
   return (
     <Routes>
-      {/* Public Auth Routes */}
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ForgotPasswordPage />} />
-      <Route path="/unauthorized" element={<PlaceholderPage title="401 — Unauthorized" />} />
+      <Route path="/unauthorized" element={<StatusPage title="401 — Unauthorized" />} />
 
-      {/* Protected Application Routes */}
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
-          <Route path="/dashboard" element={<PlaceholderPage title="Security Dashboard" showOnboarding />} />
-          <Route path="/scanner" element={<PlaceholderPage title="URL Scanner" />} />
-          <Route path="/email" element={<PlaceholderPage title="Email Analyzer" />} />
-          <Route path="/history" element={<PlaceholderPage title="Scan History" />} />
-          <Route path="/reports" element={<PlaceholderPage title="Reports" />} />
-          <Route path="/api-keys" element={<PlaceholderPage title="API Keys" />} />
-          <Route path="/settings" element={<PlaceholderPage title="Settings" />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/scanner" element={<ScannerPage />} />
+          <Route path="/email" element={<EmailPage />} />
+          <Route path="/history" element={<HistoryPage />} />
+          <Route path="/reports" element={<ReportsPage />} />
+          <Route path="/api-keys" element={<SettingsPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
         </Route>
       </Route>
 
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      <Route path="*" element={<PlaceholderPage title="404 — Page Not Found" />} />
+      <Route path="*" element={<StatusPage title="404 — Page Not Found" />} />
     </Routes>
   );
 }
