@@ -45,9 +45,15 @@ else:
     print('[Aegis] Using SQLite — skipping DB wait.')
 "
 
-# Run Alembic migrations
-echo "[Aegis] Running database migrations..."
-flask db upgrade heads
+# Run database initialization / migrations
+echo "[Aegis] Initializing database schema..."
+python -c "
+from app import create_app, db
+app = create_app('production')
+with app.app_context():
+    db.create_all()
+print('[Aegis] Database schema ready.')
+"
 echo "[Aegis] Migrations complete."
 
 # Launch Gunicorn
