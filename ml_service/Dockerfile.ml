@@ -22,5 +22,5 @@ RUN mkdir -p /app/models /tmp/aegis_datasets
 ENV PYTHONPATH=/app
 ENV PORT=8000
 
-# Start Gunicorn with Uvicorn workers
-CMD ["gunicorn", "ml_service.main:app", "-w", "4", "-k", "uvicorn.workers.UvicornWorker", "-b", "0.0.0.0:8000", "--timeout", "120", "--access-logfile", "-", "--error-logfile", "-"]
+# Start Uvicorn
+CMD ["sh", "-c", "uvicorn ml_service.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
