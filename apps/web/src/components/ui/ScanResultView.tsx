@@ -1,0 +1,109 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ScanJobResponse } from '@/types/api';
+import { Button, Card, CardContent, CardHeader, CardTitle, RiskMeter, StatusBadge } from '@/components/ui';
+
+interface ScanResultViewProps {
+  result: ScanJobResponse;
+  scanType: 'URL' | 'Email';
+  targetLabel?: string;
+  onReset?: () => void;
+}
+
+export function ScanResultView({ result, scanType, targetLabel, onReset }: ScanResultViewProps) {
+  const [copied, setCopied] = useState(false);
+
+  const score = Number(result.risk_score ?? result.score ?? 0);
+  const confidence = result.confidence !== undefined ? Number(result.confidence) : null;
+  const verdict = String(result.verdict ?? result.prediction ?? 'unknown').toLowerCase();
+  const badgeStatus =
+    verdict.includes('phish') || verdict.includes('malicious')
+      ? 'malicious'
+      : verdict.includes('suspicious')
+        ? 'suspicious'
+        : verdict.includes('safe') || verdict.includes('legit')
+          ? 'safe'
+          : 'unknown';
+
+  const indicators = Array.isArray(result.indicators)
+    ? (result.indicators as string[])
+    : Array.isArray(result.reasons)
+      ? (result.reasons as string[])
+      : [];
+
+  const summaryText = `SHA Core ${scanType} Scan\nTarget: ${targetLabel ?? 'N/A'}\nVerdict: ${verdict}\nRisk Score: ${score}/100`;
+
+  async function handleCopy() {
+    await navigator.clipboard?.writeText(summaryText);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <CardTitle className="text-base">{scanType} Analysis Result</CardTitle>
+          {targetLabel && (
+            <p className="mt-1 break-all font-mono text-xs text-slate-400">{targetLabel}</p>
+          )}
+        </div>
+        <StatusBadge status={badgeStatus} label={verdict} />
+      </CardHeader>
+      <CardContent className="space-y-5">
+        <RiskMeter score={score} />
+
+        <div className="grid gap-3 text-xs text-slate-400 sm:grid-cols-3">
+          <div>
+            <span className="block text-slate-500">Scan Type</span>
+            <span className="font-medium text-slate-200">{scanType}</span>
+          </div>
+          {confidence !== null && !Number.isNaN(confidence) && (
+            <div>
+              <span className="block text-slate-500">Model Confidence</span>
+              <span className="font-medium text-slate-200">{Math.round(confidence)}%</span>
+            </div>
+          )}
+          <div>
+            <span className="block text-slate-500">Timestamp</span>
+            <span className="font-medium text-slate-200">
+              {result.created_at ? String(result.created_at) : new Date().toLocaleString()}
+            </span>
+          </div>
+        </div>
+
+        {indicators.length > 0 && (
+          <div className="space-y-2">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Detection Indicators
+            </h4>
+            <ul className="list-inside list-disc space-y-1 text-xs text-slate-300">
+              {indicators.map((item, idx) => (
+                <li key={idx}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div className="flex flex-wrap gap-2 border-t border-border pt-4">
+          <Button variant="secondary" size="sm" onClick={handleCopy}>
+            {copied ? 'Copied!' : 'Copy Summary'}
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => window.print()}>
+            Print Report
+          </Button>
+          <Link to="/history">
+            <Button variant="ghost" size="sm">
+              Open History
+            </Button>
+          </Link>
+          {onReset && (
+            <Button variant="ghost" size="sm" onClick={onReset}>
+              Scan Another
+            </Button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
