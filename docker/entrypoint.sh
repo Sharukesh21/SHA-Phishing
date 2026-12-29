@@ -47,7 +47,7 @@ else:
 
 # Run Alembic migrations
 echo "[Aegis] Running database migrations..."
-flask db upgrade
+flask db upgrade heads
 echo "[Aegis] Migrations complete."
 
 # Launch Gunicorn
