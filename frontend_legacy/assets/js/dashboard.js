@@ -74,6 +74,32 @@ document.addEventListener('DOMContentLoaded', () => {
                 
                 const result = data.result;
                 const score  = result.risk_score.toFixed(1);
+
+                // Fetch verified explanation & timeline if scan_id is present
+                const scanId = result.id || data.scan_id;
+                if (scanId) {
+                    Promise.allSettled([
+                        fetchApi('/scan/explain', { method: 'POST', body: JSON.stringify({ scan_id: scanId }) }),
+                        fetchApi(`/scan/${scanId}/timeline`)
+                    ]).then(([expRes, tlRes]) => {
+                        let extra = document.getElementById('aegisExplainTimeline');
+                        if (!extra) {
+                            extra = document.createElement('div');
+                            extra.id = 'aegisExplainTimeline';
+                            extra.className = 'mt-4 pt-3 border-t border-slate-700/50 text-xs text-slate-300 space-y-2';
+                            resultBox.appendChild(extra);
+                        }
+                        const parts = [];
+                        if (expRes.status === 'fulfilled' && expRes.value?.summary) {
+                            parts.push(`<p><strong class="text-sky-400">Verified Summary:</strong> ${expRes.value.summary}</p>`);
+                        }
+                        if (tlRes.status === 'fulfilled' && Array.isArray(tlRes.value?.events) && tlRes.value.events.length) {
+                            const items = tlRes.value.events.map(e => `<li>${e.description}${e.timestamp ? ` (${e.timestamp})` : ''}</li>`).join('');
+                            parts.push(`<div><strong class="text-sky-400">Investigation Timeline:</strong><ul class="list-disc list-inside mt-1 text-slate-400">${items}</ul></div>`);
+                        }
+                        extra.innerHTML = parts.join('');
+                    });
+                }
                 
                 resultBox.classList.remove('hidden');
                 
