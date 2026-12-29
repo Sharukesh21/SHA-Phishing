@@ -1,0 +1,9 @@
+{
+  "name": "SHA Core — Enterprise Phishing Intelligence",
+  "short_name": "SHA Core",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0B0F17",
+  "background_color": "#0B0F17"
+}

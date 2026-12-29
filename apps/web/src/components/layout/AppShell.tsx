@@ -10,6 +10,8 @@ const NAV_ITEMS = [
   { to: '/email', label: 'Email Analyzer' },
   { to: '/history', label: 'Scan History' },
   { to: '/reports', label: 'Reports' },
+  { to: '/alerts', label: 'Alerts' },
+  { to: '/enterprise', label: 'Enterprise' },
   { to: '/api-keys', label: 'API Keys' },
   { to: '/settings', label: 'Settings' },
 ];

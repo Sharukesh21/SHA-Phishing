@@ -13,6 +13,8 @@ const HistoryPage = lazy(() => import('@/features/history/HistoryPage').then((m)
 const ReportsPage = lazy(() => import('@/features/reports/ReportsPage').then((m) => ({ default: m.ReportsPage })));
 const ApiKeysPage = lazy(() => import('@/features/api-keys/ApiKeysPage').then((m) => ({ default: m.ApiKeysPage })));
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const AlertsPage = lazy(() => import('@/features/notifications/AlertsPage').then((m) => ({ default: m.AlertsPage })));
+const EnterprisePage = lazy(() => import('@/features/enterprise/EnterprisePage').then((m) => ({ default: m.EnterprisePage })));
 
 function ProtectedRoute() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -65,6 +67,8 @@ export function AppRouter() {
             <Route path="/history" element={<HistoryPage />} />
             <Route path="/reports" element={<ReportsPage />} />
             <Route path="/api-keys" element={<ApiKeysPage />} />
+            <Route path="/alerts" element={<AlertsPage />} />
+            <Route path="/enterprise" element={<EnterprisePage />} />
             <Route path="/settings" element={<SettingsPage />} />
           </Route>
         </Route>
