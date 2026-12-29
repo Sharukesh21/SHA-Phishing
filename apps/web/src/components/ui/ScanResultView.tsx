@@ -80,7 +80,7 @@ export function ScanResultView({ result, scanType, targetLabel, onReset }: ScanR
         {indicators.length > 0 && (
           <div className="space-y-2">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Detection Indicators
+              Verified Detection Evidence
             </h4>
             <ul className="list-inside list-disc space-y-1 text-xs text-slate-300">
               {indicators.map((item, idx) => (
@@ -89,6 +89,19 @@ export function ScanResultView({ result, scanType, targetLabel, onReset }: ScanR
             </ul>
           </div>
         )}
+
+        <div className="rounded-lg border border-border bg-canvas p-3 text-xs">
+          <span className="font-semibold text-slate-300">Plain-Language Summary: </span>
+          <span className="text-slate-400">
+            {badgeStatus === 'malicious'
+              ? 'This target exhibits strong phishing or malicious indicators. Do not open or trust it.'
+              : badgeStatus === 'suspicious'
+                ? 'This target shows suspicious characteristics. Verify the sender or domain independently.'
+                : badgeStatus === 'safe'
+                  ? 'No known phishing indicators were detected in this scan.'
+                  : 'The scan returned an inconclusive status.'}
+          </span>
+        </div>
 
         <div className="flex flex-wrap gap-2 border-t border-border pt-4">
           <Button variant="secondary" size="sm" onClick={handleCopy}>
