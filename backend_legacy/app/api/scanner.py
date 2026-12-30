@@ -340,3 +340,21 @@ def get_scan_timeline(scan_id):
         },
     ]
     return jsonify({"scan_id": scan.id, "events": events}), 200
+
+
+@scanner_bp.route('/email/forensics', methods=['POST'])
+@jwt_required()
+def email_forensics_endpoint():
+    """Run Phase 14 email forensics (SPF/DKIM/DMARC, Reply-To mismatch, attachments) on .eml."""
+    from app.services.email_forensics import analyze_raw_email
+    if 'file' in request.files:
+        raw_bytes = request.files['file'].read(2 * 1024 * 1024)
+    else:
+        data = request.get_json() or {}
+        raw_bytes = str(data.get('raw_email', '')).encode('utf-8')
+    if not raw_bytes:
+        return jsonify({"error": "No email content provided"}), 400
+    try:
+        return jsonify(analyze_raw_email(raw_bytes)), 200
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
