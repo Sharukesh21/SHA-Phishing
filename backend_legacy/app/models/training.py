@@ -19,6 +19,7 @@ class TrainingEnrolment(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     campaign_id = db.Column(db.Integer, db.ForeignKey('training_campaigns.id'), nullable=False, index=True)
     user_id = db.Column(db.Integer, nullable=False, index=True)
+    organization_id = db.Column(db.Integer, nullable=True, index=True)
     completed = db.Column(db.Boolean, default=False, nullable=False)
     passed = db.Column(db.Boolean, default=False, nullable=False)
     completed_at = db.Column(db.DateTime, nullable=True)

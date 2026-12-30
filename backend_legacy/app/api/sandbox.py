@@ -14,7 +14,9 @@ sandbox_bp = Blueprint('sandbox_v1', __name__)
 def submit_sandbox_job():
     user_id = int(get_jwt_identity())
     user = User.query.get(user_id)
-    org_id = getattr(user, 'organization_id', None) if user else None
+    if not user:
+        return jsonify({'error': 'User not found'}), 401
+    org_id = getattr(user, 'organization_id', None)
 
     if 'file' not in request.files:
         return jsonify({'error': 'No file uploaded'}), 400
@@ -24,21 +26,23 @@ def submit_sandbox_job():
     if not ok:
         return jsonify({'error': msg}), 400
 
-    lower_bytes = payload[:8192].lower()
-    suspicious_tokens = (b'<script', b'powershell', b'cmd.exe', b'eval(', b'base64_decode')
-    verdict = 'suspicious' if any(t in lower_bytes for t in suspicious_tokens) else 'safe'
+    # Deduplicate by sha256 + tenant
+    existing = apply_tenant_filter(SandboxJob.query, SandboxJob, user_id, org_id).filter_by(sha256=sha256).first()
+    if existing:
+        return jsonify({'job_id': existing.id, 'status': existing.status, 'verdict': existing.verdict, 'sha256': existing.sha256}), 200
 
+    # Static validation only — no dynamic sandbox engine attached, so verdict is 'inconclusive' (never fake 'safe')
     job = SandboxJob(
         user_id=user_id,
         organization_id=org_id,
         filename=(f.filename or 'sample.bin')[:256],
         sha256=sha256,
-        status='completed',
-        verdict=verdict,
+        status='COMPLETED',
+        verdict='inconclusive',
     )
     db.session.add(job)
     db.session.commit()
-    return jsonify({'job_id': job.id, 'status': job.status, 'sha256': job.sha256}), 202
+    return jsonify({'job_id': job.id, 'status': job.status, 'verdict': job.verdict, 'sha256': job.sha256}), 202
 
 
 @sandbox_bp.route('/jobs/<int:job_id>', methods=['GET'])

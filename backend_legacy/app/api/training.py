@@ -52,15 +52,20 @@ def complete_training(campaign_id):
     data = request.get_json() or {}
     passed = bool(data.get('passed', True))
 
-    enrolment = TrainingEnrolment.query.filter_by(campaign_id=campaign_id, user_id=user_id).first()
+    enrolment = TrainingEnrolment.query.filter_by(campaign_id=campaign.id, user_id=user_id).first()
     if not enrolment:
-        enrolment = TrainingEnrolment(campaign_id=campaign_id, user_id=user_id)
+        enrolment = TrainingEnrolment(campaign_id=campaign.id, user_id=user_id, organization_id=org_id)
         db.session.add(enrolment)
     enrolment.completed = True
     enrolment.passed = passed
     enrolment.completed_at = datetime.now(timezone.utc)
     db.session.commit()
 
-    all_enrolments = TrainingEnrolment.query.filter_by(campaign_id=campaign_id).all()
+    all_enrolments = apply_tenant_filter(
+        TrainingEnrolment.query.filter_by(campaign_id=campaign.id),
+        TrainingEnrolment,
+        user_id,
+        org_id,
+    ).all()
     metrics = compute_training_metrics([{'completed': e.completed, 'passed': e.passed} for e in all_enrolments])
-    return jsonify({'campaign_id': campaign_id, 'metrics': metrics}), 200
+    return jsonify({'campaign_id': campaign.id, 'metrics': metrics}), 200

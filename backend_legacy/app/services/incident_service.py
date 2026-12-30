@@ -87,15 +87,7 @@ class IncidentService:
         allowed_fields = ['status', 'severity', 'priority', 'assignee_id']
         changes = {}
         
-        # Validate status transitions
-        valid_transitions = {
-            'NEW': ['ACKNOWLEDGED', 'FALSE_POSITIVE'],
-            'ACKNOWLEDGED': ['INVESTIGATING', 'FALSE_POSITIVE'],
-            'INVESTIGATING': ['CONTAINMENT', 'RESOLVED', 'FALSE_POSITIVE'],
-            'CONTAINMENT': ['RESOLVED'],
-            'RESOLVED': ['INVESTIGATING'],  # Reopen
-            'FALSE_POSITIVE': ['INVESTIGATING'] # Reopen
-        }
+        from app.services.incident_workflow import can_transition_incident
 
         for field in allowed_fields:
             if field in data:
@@ -103,7 +95,7 @@ class IncidentService:
                 old_val = getattr(incident, field)
                 
                 if field == 'status' and new_val != old_val:
-                    if new_val not in valid_transitions.get(old_val, []):
+                    if not can_transition_incident(old_val, new_val):
                         raise ValueError(f"Invalid status transition from {old_val} to {new_val}")
                     
                     if new_val in ('RESOLVED', 'FALSE_POSITIVE'):
