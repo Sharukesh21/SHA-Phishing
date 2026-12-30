@@ -140,3 +140,23 @@ html, body, aside, header {
   background: #FFFFFF !important;
   box-shadow: none !important;
 }
+
+
+/* ── Mode-Black Complete Monochrome Overrides ── */
+.btn-neon, button[type="submit"], #scanBtn {
+  background: #FFFFFF !important;
+  color: #000000 !important;
+  box-shadow: none !important;
+  border: 1px solid #FFFFFF !important;
+}
+.btn-neon:hover, button[type="submit"]:hover, #scanBtn:hover {
+  background: #E4E4E7 !important;
+}
+.stat-card-blue, .stat-card-red, .stat-card-green, .stat-card-purple {
+  border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: none !important;
+}
+.stat-card-blue:hover, .stat-card-red:hover, .stat-card-green:hover, .stat-card-purple:hover {
+  box-shadow: none !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
