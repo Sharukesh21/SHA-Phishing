@@ -65,13 +65,14 @@ def get_oauth_login_url():
         return jsonify({"error": "Invalid provider"}), 400
         
     try:
-        import secrets, time
+        import secrets
+        from app.services.redis_state import set_ephemeral_state
         state_token = secrets.token_urlsafe(32)
-        _OAUTH_STATES[state_token] = {
-            "org_id": org_id,
-            "provider": provider,
-            "expires_at": time.time() + 600,
-        }
+        set_ephemeral_state(
+            f"oauth:{state_token}",
+            {"org_id": org_id, "provider": provider},
+            ttl_seconds=600,
+        )
         auth_url = InboxService.get_oauth_url(provider, org_id)
         if "state=" in auth_url:
             import re
@@ -83,8 +84,6 @@ def get_oauth_login_url():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-_OAUTH_STATES = {}
-
 @enterprise_bp.route('/inbox/oauth/callback', methods=['GET'])
 def oauth_callback():
     code = request.args.get('code')
@@ -94,11 +93,11 @@ def oauth_callback():
         return jsonify({"error": "Missing code or state"}), 400
         
     try:
-        import time
         from flask import current_app, redirect
+        from app.services.redis_state import pop_ephemeral_state
         base_url = current_app.config.get('FRONTEND_URLS', ['http://localhost:5000'])[0]
-        entry = _OAUTH_STATES.pop(state, None)
-        if not entry or entry["expires_at"] < time.time():
+        entry = pop_ephemeral_state(f"oauth:{state}")
+        if not entry:
             return redirect(f"{base_url}/enterprise?oauth=error&reason=invalid_state")
         org_id = entry["org_id"]
         provider = entry["provider"]
