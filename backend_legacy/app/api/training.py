@@ -42,6 +42,13 @@ def campaigns():
 @jwt_required()
 def complete_training(campaign_id):
     user_id = int(get_jwt_identity())
+    user = User.query.get(user_id)
+    org_id = getattr(user, 'organization_id', None) if user else None
+
+    campaign = apply_tenant_filter(TrainingCampaign.query, TrainingCampaign, user_id, org_id).filter_by(id=campaign_id).first()
+    if not campaign:
+        return jsonify({'error': 'Training campaign not found'}), 404
+
     data = request.get_json() or {}
     passed = bool(data.get('passed', True))
 

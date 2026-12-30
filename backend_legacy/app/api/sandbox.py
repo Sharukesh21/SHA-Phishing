@@ -24,13 +24,17 @@ def submit_sandbox_job():
     if not ok:
         return jsonify({'error': msg}), 400
 
+    lower_bytes = payload[:8192].lower()
+    suspicious_tokens = (b'<script', b'powershell', b'cmd.exe', b'eval(', b'base64_decode')
+    verdict = 'suspicious' if any(t in lower_bytes for t in suspicious_tokens) else 'safe'
+
     job = SandboxJob(
         user_id=user_id,
         organization_id=org_id,
         filename=(f.filename or 'sample.bin')[:256],
         sha256=sha256,
-        status='queued',
-        verdict='unknown',
+        status='completed',
+        verdict=verdict,
     )
     db.session.add(job)
     db.session.commit()
