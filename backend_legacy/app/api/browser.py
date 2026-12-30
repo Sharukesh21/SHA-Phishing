@@ -1,7 +1,12 @@
+from urllib.parse import urlparse
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app import db
-from app.feature_extractors.url_normalizer import normalize_url, inspect_url_indicators
+from app.feature_extractors.url_normalizer import (
+    normalize_url,
+    inspect_url_indicators,
+    detect_brand_impersonation,
+)
 from app.models.browser import BrowserSetting, BrowserReport
 
 browser_bp = Blueprint('browser', __name__)
@@ -15,6 +20,10 @@ def check_url():
     if not normalized:
         return jsonify({'error': 'Valid URL is required'}), 400
     indicators = inspect_url_indicators(normalized)
+    host = urlparse(normalized).hostname or ''
+    brand_hit = detect_brand_impersonation(host)
+    if brand_hit:
+        indicators.append(brand_hit)
     risk_level = 'suspicious' if indicators else 'safe'
     return jsonify({
         'url': normalized,

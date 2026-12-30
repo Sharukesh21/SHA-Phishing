@@ -3,7 +3,9 @@ import hashlib
 import re
 from email import policy
 from typing import Any
-from app.feature_extractors.url_normalizer import inspect_url_indicators
+from urllib.parse import urlparse
+from app.feature_extractors.url_normalizer import inspect_url_indicators, detect_brand_impersonation
+from app.services.sandbox_guard import validate_sandbox_upload
 
 MAX_EMAIL_BYTES = 2 * 1024 * 1024  # 2 MB
 URL_RE = re.compile(r'https?://[^\s<>"\']+', re.IGNORECASE)
@@ -36,11 +38,15 @@ def analyze_raw_email(raw_bytes: bytes) -> dict[str, Any]:
         disp = part.get_content_disposition()
         if disp == 'attachment':
             payload = part.get_payload(decode=True) or b''
+            fname = part.get_filename() or 'unnamed'
+            ok_att, att_msg, _ = validate_sandbox_upload(fname, payload)
             attachments.append({
-                'filename': part.get_filename() or 'unnamed',
+                'filename': fname,
                 'content_type': part.get_content_type(),
                 'size_bytes': len(payload),
                 'sha256': hashlib.sha256(payload).hexdigest(),
+                'safe_for_upload': ok_att,
+                'safety_note': att_msg,
             })
         elif part.get_content_type() in ('text/plain', 'text/html'):
             try:
@@ -50,10 +56,13 @@ def analyze_raw_email(raw_bytes: bytes) -> dict[str, Any]:
                 pass
 
     unique_urls = list(dict.fromkeys(urls))[:50]
-    url_findings = [
-        {'url': u, 'indicators': inspect_url_indicators(u)}
-        for u in unique_urls
-    ]
+    url_findings = []
+    for u in unique_urls:
+        inds = inspect_url_indicators(u)
+        brand_hit = detect_brand_impersonation(urlparse(u).hostname or '')
+        if brand_hit:
+            inds.append(brand_hit)
+        url_findings.append({'url': u, 'indicators': inds})
 
     return {
         'sender': sender,
