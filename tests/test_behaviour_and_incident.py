@@ -15,6 +15,6 @@ def test_behaviour_anomaly_detection():
 
 
 def test_incident_state_transitions():
-    assert can_transition_incident('New', 'Triaged') is True
-    assert can_transition_incident('New', 'Resolved') is False
-    assert can_transition_incident('Closed', 'New') is False
+    assert can_transition_incident('NEW', 'ACKNOWLEDGED') is True
+    assert can_transition_incident('NEW', 'RESOLVED') is False
+    assert can_transition_incident('CLOSED', 'NEW') is False

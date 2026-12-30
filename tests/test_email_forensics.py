@@ -17,6 +17,6 @@ def test_analyze_raw_email_detects_reply_to_mismatch_and_auth():
     )
     res = analyze_raw_email(raw)
     assert res['reply_to_mismatch'] is True
-    assert res['spf'] == 'fail'
-    assert res['dmarc'] == 'fail'
+    assert res['spf'] == 'unverified'
+    assert res['dmarc'] == 'unverified'
     assert 'https://evil-domain.com/login' in res['urls']

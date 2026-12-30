@@ -346,15 +346,17 @@ def get_scan_timeline(scan_id):
 @jwt_required()
 def email_forensics_endpoint():
     """Run Phase 14 email forensics (SPF/DKIM/DMARC, Reply-To mismatch, attachments) on .eml."""
-    from app.services.email_forensics import analyze_raw_email
+    from app.services.email_forensics import analyze_raw_email, MAX_EMAIL_BYTES
     if 'file' in request.files:
-        raw_bytes = request.files['file'].read(2 * 1024 * 1024)
+        raw_bytes = request.files['file'].read(MAX_EMAIL_BYTES + 1)
     else:
         data = request.get_json() or {}
         raw_bytes = str(data.get('raw_email', '')).encode('utf-8')
     if not raw_bytes:
         return jsonify({"error": "No email content provided"}), 400
+    if len(raw_bytes) > MAX_EMAIL_BYTES:
+        return jsonify({"error": "Email exceeds 2 MB size limit"}), 413
     try:
         return jsonify(analyze_raw_email(raw_bytes)), 200
     except ValueError as e:
-        return jsonify({"error": str(e)}), 400
+        return jsonify({"error": str(e)}), 413

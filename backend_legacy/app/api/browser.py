@@ -1,9 +1,10 @@
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
+from app import db
 from app.feature_extractors.url_normalizer import normalize_url, inspect_url_indicators
+from app.models.browser import BrowserSetting, BrowserReport
 
 browser_bp = Blueprint('browser', __name__)
-_USER_SETTINGS: dict[int, dict] = {}
 
 
 @browser_bp.route('/check-url', methods=['POST'])
@@ -25,10 +26,16 @@ def check_url():
 @browser_bp.route('/report', methods=['POST'])
 @jwt_required()
 def report_url():
+    user_id = int(get_jwt_identity())
     data = request.get_json() or {}
     normalized = normalize_url(data.get('url', ''))
     if not normalized:
         return jsonify({'error': 'Valid URL is required'}), 400
+
+    existing = BrowserReport.query.filter_by(user_id=user_id, url=normalized[:2048]).first()
+    if not existing:
+        db.session.add(BrowserReport(user_id=user_id, url=normalized[:2048]))
+        db.session.commit()
     return jsonify({'message': 'URL reported', 'url': normalized}), 201
 
 
@@ -36,11 +43,17 @@ def report_url():
 @jwt_required()
 def browser_settings():
     user_id = int(get_jwt_identity())
+    setting = BrowserSetting.query.filter_by(user_id=user_id).first()
     if request.method == 'GET':
-        return jsonify(_USER_SETTINGS.get(user_id, {'enabled': True, 'block_malicious': True})), 200
+        if not setting:
+            return jsonify({'enabled': True, 'block_malicious': True}), 200
+        return jsonify({'enabled': setting.enabled, 'block_malicious': setting.block_malicious}), 200
+
     data = request.get_json() or {}
-    _USER_SETTINGS[user_id] = {
-        'enabled': bool(data.get('enabled', True)),
-        'block_malicious': bool(data.get('block_malicious', True)),
-    }
-    return jsonify(_USER_SETTINGS[user_id]), 200
+    if not setting:
+        setting = BrowserSetting(user_id=user_id)
+        db.session.add(setting)
+    setting.enabled = bool(data.get('enabled', True))
+    setting.block_malicious = bool(data.get('block_malicious', True))
+    db.session.commit()
+    return jsonify({'enabled': setting.enabled, 'block_malicious': setting.block_malicious}), 200

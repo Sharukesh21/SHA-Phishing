@@ -1,9 +1,13 @@
 ROLE_PERMISSIONS: dict[str, set[str]] = {
     'platform_admin': {'*'},
+    'admin': {'*'},
+    'org_owner': {'org:manage', 'scan:read', 'scan:write', 'incident:manage', 'training:manage'},
     'org_admin': {'org:manage', 'scan:read', 'scan:write', 'incident:manage', 'training:manage'},
     'security_analyst': {'scan:read', 'scan:write', 'incident:manage'},
+    'analyst': {'scan:read', 'scan:write', 'incident:manage'},
     'viewer': {'scan:read'},
     'employee': {'scan:write', 'training:complete'},
+    'user': {'scan:read', 'scan:write'},
 }
 
 

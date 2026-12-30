@@ -3,6 +3,7 @@ import hashlib
 import re
 from email import policy
 from typing import Any
+from app.feature_extractors.url_normalizer import inspect_url_indicators
 
 MAX_EMAIL_BYTES = 2 * 1024 * 1024  # 2 MB
 URL_RE = re.compile(r'https?://[^\s<>"\']+', re.IGNORECASE)
@@ -14,7 +15,7 @@ def _extract_domain(addr: str) -> str:
 
 
 def analyze_raw_email(raw_bytes: bytes) -> dict[str, Any]:
-    """Safely parse raw .eml bytes and extract headers, SPF/DKIM/DMARC, URLs, and attachments."""
+    """Safely parse raw .eml bytes, run URL indicator checks, and avoid trusting supplied auth headers."""
     if len(raw_bytes) > MAX_EMAIL_BYTES:
         raise ValueError('Email exceeds 2 MB size limit')
 
@@ -48,14 +49,21 @@ def analyze_raw_email(raw_bytes: bytes) -> dict[str, Any]:
             except Exception:
                 pass
 
+    unique_urls = list(dict.fromkeys(urls))[:50]
+    url_findings = [
+        {'url': u, 'indicators': inspect_url_indicators(u)}
+        for u in unique_urls
+    ]
+
     return {
         'sender': sender,
         'reply_to': reply_to,
         'subject': subject,
         'reply_to_mismatch': reply_to_mismatch,
-        'spf': 'pass' if 'spf=pass' in auth_header else ('fail' if 'spf=fail' in auth_header else 'unknown'),
-        'dkim': 'pass' if 'dkim=pass' in auth_header else ('fail' if 'dkim=fail' in auth_header else 'unknown'),
-        'dmarc': 'pass' if 'dmarc=pass' in auth_header else ('fail' if 'dmarc=fail' in auth_header else 'unknown'),
-        'urls': list(dict.fromkeys(urls))[:50],
+        'spf': 'unverified' if 'spf=' in auth_header else 'unknown',
+        'dkim': 'unverified' if 'dkim=' in auth_header else 'unknown',
+        'dmarc': 'unverified' if 'dmarc=' in auth_header else 'unknown',
+        'urls': unique_urls,
+        'url_findings': url_findings,
         'attachments': attachments[:20],
     }
