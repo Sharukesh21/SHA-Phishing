@@ -186,6 +186,7 @@
     <script src="../assets/js/animations.js?v=4"></script>
 
     <script>
+        sessionStorage.removeItem('sha_post_login_intro_seen');
         document.addEventListener('DOMContentLoaded', () => {
             // Password toggle
             const toggleBtn = document.getElementById('togglePassword');
