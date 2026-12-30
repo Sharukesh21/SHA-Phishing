@@ -221,6 +221,10 @@ def create_app(config_name: str = 'default') -> Flask:
     from app.api.browser import browser_bp
     app.register_blueprint(threat_graph_bp, url_prefix='/api/v1/threat-graph')
     app.register_blueprint(browser_bp, url_prefix='/api/browser')
+    from app.api.sandbox import sandbox_bp
+    from app.api.training import training_bp
+    app.register_blueprint(sandbox_bp, url_prefix='/api/v1/sandbox')
+    app.register_blueprint(training_bp, url_prefix='/api/v1/training')
     app.register_blueprint(health_bp, url_prefix='/health')
     
     # ── Global Error Handler ──────────────────────────────────────────────────
