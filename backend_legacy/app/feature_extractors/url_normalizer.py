@@ -48,7 +48,7 @@ def inspect_url_indicators(raw_url: str) -> list[str]:
     if host.count('.') >= 3:
         indicators.append('Excessive subdomain depth')
 
-    if '@' in (parsed.netloc or ''):
+    if '@' in (urlparse(raw_url.strip()).netloc or '') or '@' in (parsed.netloc or ''):
         indicators.append('Embedded @ credential/redirect trick')
 
     return indicators
