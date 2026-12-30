@@ -52,3 +52,22 @@ def inspect_url_indicators(raw_url: str) -> list[str]:
         indicators.append('Embedded @ credential/redirect trick')
 
     return indicators
+
+
+PROTECTED_BRANDS = ('paypal', 'microsoft', 'google', 'apple', 'amazon', 'netflix', 'github')
+
+
+def detect_brand_impersonation(hostname: str) -> str | None:
+    """Detect common brand impersonation / lookalike domains (e.g. paypa1, g00gle)."""
+    normalized = (
+        (hostname or '')
+        .lower()
+        .replace('0', 'o')
+        .replace('1', 'l')
+        .replace('3', 'e')
+        .replace('5', 's')
+    )
+    for brand in PROTECTED_BRANDS:
+        if brand in normalized and not (hostname or '').lower().endswith(f'{brand}.com'):
+            return f'Potential brand impersonation ({brand})'
+    return None

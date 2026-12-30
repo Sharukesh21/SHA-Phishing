@@ -20,3 +20,26 @@ def normalize_intel_response(
         'available': available,
         'retrieved_at': datetime.now(timezone.utc).isoformat(),
     }
+
+
+def aggregate_intel_verdicts(results: list[dict[str, Any]]) -> dict[str, Any]:
+    """Resolve conflicting multi-source intel verdicts (malicious > suspicious > safe > unknown)."""
+    available = [r for r in results if r.get('available')]
+    if not available:
+        return {'verdict': 'unknown', 'sources_checked': len(results), 'sources_available': 0}
+
+    verdicts = {r.get('verdict') for r in available}
+    if 'malicious' in verdicts:
+        final = 'malicious'
+    elif 'suspicious' in verdicts:
+        final = 'suspicious'
+    elif 'safe' in verdicts:
+        final = 'safe'
+    else:
+        final = 'unknown'
+
+    return {
+        'verdict': final,
+        'sources_checked': len(results),
+        'sources_available': len(available),
+    }
