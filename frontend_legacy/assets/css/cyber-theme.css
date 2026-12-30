@@ -114,13 +114,29 @@ body {
 .tab-btn.active { background: rgba(139,92,246,0.15); color: #a78bfa; border-color: rgba(139,92,246,0.3); }
 
 
-/* ── Strict Charcoal-Black Glassmorphism Overrides ── */
+/* ── Strict Mode-Black Minimalist Overrides ── */
 html, body, aside, header {
-  background-color: #0D0E12 !important;
+  background-color: #050507 !important;
+  background-image: none !important;
 }
 .glass-panel, .bg-slate-900\/60, .bg-\[\#0A0D14\] {
-  background: rgba(18, 20, 26, 0.82) !important;
+  background: #0F0F12 !important;
   backdrop-filter: blur(20px) !important;
   -webkit-backdrop-filter: blur(20px) !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+}
+.input-cyber, input, textarea, select {
+  background-color: #16161A !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #F4F4F5 !important;
+}
+.nav-active {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+.nav-active::before {
+  background: #FFFFFF !important;
+  box-shadow: none !important;
 }
