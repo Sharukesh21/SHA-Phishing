@@ -161,3 +161,39 @@ function escapeHtml(unsafe) {
          .replace(/"/g, "&quot;")
          .replace(/'/g, "&#039;");
 }
+
+
+// ── Phase 14 Email Forensics Panel ────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    const main = document.querySelector('main') || document.body;
+    if (!main || document.getElementById('shaForensicsPanel')) return;
+
+    const panel = document.createElement('section');
+    panel.id = 'shaForensicsPanel';
+    panel.className = 'mt-8 p-6 rounded-2xl border border-slate-800 bg-slate-900/60';
+    panel.innerHTML = `
+        <h3 class="text-lg font-semibold text-white mb-2">Email Forensics (SPF / DKIM / DMARC &amp; Attachments)</h3>
+        <p class="text-xs text-slate-400 mb-4">Run deep header, Reply-To mismatch, URL, and attachment safety analysis via /api/scan/email/forensics.</p>
+        <textarea id="forensicsRawInput" rows="4" placeholder="Paste raw email headers/body..." class="w-full p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200 mb-3"></textarea>
+        <button id="runForensicsBtn" type="button" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold">Run Email Forensics</button>
+        <pre id="forensicsOutput" class="mt-4 p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300 hidden overflow-x-auto"></pre>
+    `;
+    main.appendChild(panel);
+
+    document.getElementById('runForensicsBtn').addEventListener('click', async () => {
+        const raw = document.getElementById('forensicsRawInput').value.trim();
+        const out = document.getElementById('forensicsOutput');
+        if (!raw) return;
+        out.classList.remove('hidden');
+        out.textContent = 'Analyzing...';
+        try {
+            const res = await fetchApi('/scan/email/forensics', {
+                method: 'POST',
+                body: JSON.stringify({ raw_email: raw }),
+            });
+            out.textContent = JSON.stringify(res, null, 2);
+        } catch (err) {
+            out.textContent = 'Error: ' + err.message;
+        }
+    });
+});

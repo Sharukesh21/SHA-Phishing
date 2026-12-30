@@ -466,3 +466,63 @@ async function loadRecentScans() {
         console.error('Failed to load recent scans:', err);
     }
 }
+
+
+// ── Threat Graph & Sandbox Quick Panels ───────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    const main = document.querySelector('main') || document.body;
+    if (!main || document.getElementById('shaAdvancedPanels')) return;
+
+    const wrap = document.createElement('section');
+    wrap.id = 'shaAdvancedPanels';
+    wrap.className = 'mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6';
+    wrap.innerHTML = `
+        <div class="p-6 rounded-2xl border border-slate-800 bg-slate-900/60">
+            <h3 class="text-base font-semibold text-white mb-2">Threat Intelligence Graph</h3>
+            <div class="flex gap-2 mb-3">
+                <input id="tgSearchInput" type="text" placeholder="Search domain, URL, or IP..." class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200" />
+                <button id="tgSearchBtn" type="button" class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold">Search</button>
+            </div>
+            <pre id="tgOutput" class="p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300 max-h-48 overflow-y-auto">Enter a query and click Search.</pre>
+        </div>
+        <div class="p-6 rounded-2xl border border-slate-800 bg-slate-900/60">
+            <h3 class="text-base font-semibold text-white mb-2">File Analysis Sandbox</h3>
+            <div class="flex gap-2 mb-3 items-center">
+                <input id="sbFileInput" type="file" class="flex-1 text-xs text-slate-300" />
+                <button id="sbSubmitBtn" type="button" class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold">Submit</button>
+            </div>
+            <pre id="sbOutput" class="p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300 max-h-48 overflow-y-auto">Upload a file to compute SHA-256 and register a sandbox job.</pre>
+        </div>
+    `;
+    main.appendChild(wrap);
+
+    document.getElementById('tgSearchBtn').addEventListener('click', async () => {
+        const q = encodeURIComponent(document.getElementById('tgSearchInput').value.trim());
+        const out = document.getElementById('tgOutput');
+        out.textContent = 'Searching...';
+        try {
+            const res = await fetchV1(`/threat-graph/search?q=${q}`);
+            out.textContent = JSON.stringify(res, null, 2);
+        } catch (err) {
+            out.textContent = 'Error: ' + err.message;
+        }
+    });
+
+    document.getElementById('sbSubmitBtn').addEventListener('click', async () => {
+        const fileInput = document.getElementById('sbFileInput');
+        const out = document.getElementById('sbOutput');
+        if (!fileInput.files.length) return;
+        out.textContent = 'Submitting...';
+        try {
+            const fd = new FormData();
+            fd.append('file', fileInput.files[0]);
+            const token = localStorage.getItem('access_token');
+            const headers = token ? { Authorization: `Bearer ${token}` } : {};
+            const resp = await fetch('/api/v1/sandbox/submit', { method: 'POST', credentials: 'include', headers, body: fd });
+            const data = await resp.json();
+            out.textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+            out.textContent = 'Error: ' + err.message;
+        }
+    });
+});
