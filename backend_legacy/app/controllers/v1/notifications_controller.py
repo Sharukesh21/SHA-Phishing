@@ -24,8 +24,9 @@ def get_notifications():
 
     try:
         limit = max(1, min(100, int(request.args.get('limit', 50))))
+        offset = max(0, int(request.args.get('offset', 0)))
     except (TypeError, ValueError):
-        return jsonify({"error": "Invalid limit parameter"}), 400
+        return jsonify({"error": "Invalid limit or offset parameter"}), 400
 
     notifs = notification_repo.get_user_notifications(user_id, unread_only, limit)
     items = []
@@ -44,7 +45,8 @@ def get_notifications():
             "created_at": n.created_at.isoformat() if n.created_at else None,
         })
 
-    return jsonify({"data": items, "meta": {"limit": limit, "count": len(items)}})
+    paginated = items[offset:offset + limit]
+    return jsonify({"data": paginated, "meta": {"limit": limit, "offset": offset, "count": len(paginated)}})
 
 
 @notifications_bp.route('/<int:notif_id>/read', methods=['POST'])

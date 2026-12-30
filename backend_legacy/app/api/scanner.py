@@ -281,6 +281,7 @@ def explain_scan():
 
     verdict = getattr(scan, 'status', 'unknown') or 'unknown'
     risk_score = getattr(scan, 'risk_score', None)
+    confidence = details.get('confidence')
     raw_expl = details.get('explanation') or []
     indicators = raw_expl if isinstance(raw_expl, list) else ([str(raw_expl)] if raw_expl else [])
 
@@ -300,6 +301,8 @@ def explain_scan():
     return jsonify({
         "summary": summary,
         "evidence": evidence,
+        "confidence": confidence,
+        "risk_score": risk_score,
         "model": "sha-evidence-summarizer-v1",
         "generated_at": datetime.utcnow().isoformat() + "Z",
         "limitations": [
