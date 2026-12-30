@@ -528,62 +528,34 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 
-// ── Post-Login Stealth Reveal Intro (Dashboard Only) ──────────────────────────
+// ── Post-Login Minimal Enterprise Intro (Dashboard Only) ─────────────────────
 document.addEventListener('DOMContentLoaded', () => {
     if (sessionStorage.getItem('sha_post_login_intro_seen')) return;
     sessionStorage.setItem('sha_post_login_intro_seen', '1');
 
-    const style = document.createElement('style');
-    style.textContent = `
-        @keyframes stealthSheen {
-            0%   { transform: translateX(-140%) skewX(-25deg); opacity: 0; }
-            25%  { opacity: 0.65; }
-            100% { transform: translateX(160%) skewX(-25deg); opacity: 0; }
-        }
-        .stealth-sheen {
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
-            animation: stealthSheen 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-    `;
-    document.head.appendChild(style);
-
     const overlay = document.createElement('div');
     overlay.id = 'shaIntroOverlay';
-    overlay.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black';
+    overlay.className = 'fixed inset-0 z-50 flex items-center justify-center bg-[#0D0E12]';
     overlay.innerHTML = `
-        <button id="skipIntroBtn" type="button" class="absolute top-6 right-6 text-xs tracking-widest uppercase text-slate-500 hover:text-slate-200 transition-colors">Skip</button>
-        <div class="relative flex flex-col items-center">
-            <div class="relative w-36 h-36 overflow-hidden flex items-center justify-center">
-                <svg id="introEyes" viewBox="0 0 120 120" class="absolute inset-0 w-full h-full opacity-0">
-                    <path d="M44 48 Q50 45 54 51 Q48 54 44 48 Z" fill="#ffffff"/>
-                    <path d="M76 48 Q70 45 66 51 Q72 54 76 48 Z" fill="#ffffff"/>
-                </svg>
-                <img id="introCatLogo" src="../assets/img/logo.svg" alt="SHA" class="w-36 h-36 object-contain opacity-0" />
-                <div id="introSheen" class="pointer-events-none absolute inset-y-0 w-20 opacity-0"></div>
-            </div>
-            <div id="introBrandTitle" class="mt-3 text-center opacity-0 translate-y-2">
-                <div class="text-2xl font-bold tracking-[0.28em] text-white">SHA CORE</div>
-                <div class="text-[11px] uppercase tracking-[0.22em] text-slate-400 mt-1">Threat Intelligence</div>
+        <div id="introCard" class="flex flex-col items-center opacity-0 scale-95 transition-all duration-500 ease-out">
+            <img src="../assets/img/logo.svg" alt="SHA" class="w-28 h-28 object-contain" />
+            <div class="mt-4 text-center">
+                <div class="text-xl font-semibold tracking-[0.28em] text-white">SHA CORE</div>
+                <div class="text-[11px] uppercase tracking-[0.2em] text-slate-400 mt-1">Enterprise Phishing Intelligence</div>
             </div>
         </div>
     `;
     document.body.appendChild(overlay);
 
-    const finish = () => {
+    const card = document.getElementById('introCard');
+    requestAnimationFrame(() => {
+        card.classList.remove('opacity-0', 'scale-95');
+        card.classList.add('opacity-100', 'scale-100');
+    });
+
+    setTimeout(() => {
         overlay.style.transition = 'opacity 0.35s ease';
         overlay.style.opacity = '0';
         setTimeout(() => overlay.remove(), 360);
-    };
-    document.getElementById('skipIntroBtn').addEventListener('click', finish);
-
-    const eyes = document.getElementById('introEyes');
-    const logo = document.getElementById('introCatLogo');
-    const sheen = document.getElementById('introSheen');
-    const title = document.getElementById('introBrandTitle');
-
-    setTimeout(() => { eyes.style.transition = 'opacity 0.3s ease'; eyes.style.opacity = '1'; }, 50);
-    setTimeout(() => { sheen.classList.add('stealth-sheen'); }, 350);
-    setTimeout(() => { logo.style.transition = 'opacity 0.55s ease'; logo.style.opacity = '1'; }, 450);
-    setTimeout(() => { title.style.transition = 'all 0.35s ease'; title.style.opacity = '1'; title.style.transform = 'translateY(0)'; }, 800);
-    setTimeout(finish, 1650);
+    }, 1000);
 });
