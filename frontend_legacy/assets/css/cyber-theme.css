@@ -112,3 +112,15 @@ body {
 }
 .tab-btn:hover { color: white; background: rgba(255,255,255,0.05); }
 .tab-btn.active { background: rgba(139,92,246,0.15); color: #a78bfa; border-color: rgba(139,92,246,0.3); }
+
+
+/* ── Strict Pure-Black Glassmorphism Overrides ── */
+html, body, aside, header {
+  background-color: #000000 !important;
+}
+.glass-panel, .bg-slate-900\/60, .bg-\[\#0A0D14\] {
+  background: rgba(10, 10, 12, 0.78) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
