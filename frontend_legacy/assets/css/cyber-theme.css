@@ -1,9 +1,9 @@
 ﻿/* ── Cyber Theme — SHA Dashboard ── */
 
 :root {
-  --cyber-bg: #05070B;
-  --cyber-surface: rgba(10, 13, 20, 0.85);
-  --cyber-border: rgba(255,255,255,0.06);
+  --cyber-bg: #000000;
+  --cyber-surface: rgba(12, 12, 16, 0.72);
+  --cyber-border: rgba(255, 255, 255, 0.10);
   --cyber-blue: #1E90FF;
   --cyber-cyan: #00D9FF;
   --cyber-glow: rgba(30,144,255,0.5);
@@ -15,17 +15,18 @@
 body {
   background-color: var(--cyber-bg);
   background-image:
-    linear-gradient(rgba(30,144,255,0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(30,144,255,0.03) 1px, transparent 1px);
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
 /* Glass Panel */
 .glass-panel {
   background: var(--cyber-surface);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--cyber-border);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.65);
 }
 
 /* Sidebar Active Nav Item */
