@@ -19,12 +19,13 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'backend'))
 
-from app import create_app, db
+from app import create_app, db, limiter
 
 
 @pytest.fixture(scope='module')
 def app():
     application = create_app('testing')
+    limiter.enabled = False
     with application.app_context():
         db.create_all()
         yield application
