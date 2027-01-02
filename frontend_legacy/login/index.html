@@ -188,12 +188,14 @@
                     toggleIcon.className = isHidden ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
                 });
             }
-            const apiBase = (typeof API_BASE_URL !== 'undefined' && API_BASE_URL) ? API_BASE_URL : 'https://sha-phishing-backend.onrender.com/api/v1';
+            const oauthBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+                ? 'http://localhost:5000/api/v1'
+                : 'https://sha-phishing-backend.onrender.com/api/v1';
             const redirectUri = encodeURIComponent(window.location.origin + window.location.pathname);
             const ghBtn = document.getElementById('githubLoginBtn');
             const msBtn = document.getElementById('microsoftLoginBtn');
-            if (ghBtn) ghBtn.onclick = () => { window.location.href = `${apiBase}/auth/oauth/github?redirect_uri=${redirectUri}`; };
-            if (msBtn) msBtn.onclick = () => { window.location.href = `${apiBase}/auth/oauth/microsoft?redirect_uri=${redirectUri}`; };
+            if (ghBtn) ghBtn.onclick = () => { window.location.href = `${oauthBase}/auth/oauth/github?redirect_uri=${redirectUri}`; };
+            if (msBtn) msBtn.onclick = () => { window.location.href = `${oauthBase}/auth/oauth/microsoft?redirect_uri=${redirectUri}`; };
         });
     </script>
 </body>
