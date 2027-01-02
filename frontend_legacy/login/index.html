@@ -3,28 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SHA - Cybersecurity Phishing Detection</title>
-    <!-- Tailwind CSS -->
-    
-    <!-- Tailwind Config for Custom Colors/Fonts -->
+    <title>SHA — Sign In</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
-                    colors: {
-                        cyber: {
-                            900: '#050507', /* Background */
-                            800: '#0a0d14',
-                            700: '#111520',
-                            accent: '#00D9FF',
-                            primary: '#1E90FF',
-                            glow: '#57C7FF',
-                            glass: 'rgba(255,255,255,0.05)',
-                            danger: '#ef4444'
-                        }
-                    },
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
                         display: ['Space Grotesk', 'sans-serif'],
@@ -33,166 +18,204 @@
             }
         }
     </script>
-    
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Identity Services -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <style>
-        .glass-panel {
-            background: #0F0F12;
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
         }
-        .bg-grid {
-            background-size: 40px 40px;
-            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-                              linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+        .login-card {
+            background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.08) 0%, rgba(18, 18, 22, 0.94) 45%, rgba(5, 5, 7, 0.99) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
         }
-        .input-field {
+        .pill-input {
             width: 100%;
-            background: #16161A;
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 12px;
-            padding: 14px 16px 14px 44px;
-            color: white;
-            font-size: 15px;
+            background: rgba(255, 255, 255, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 9999px;
+            padding: 13px 22px;
+            color: #ffffff;
+            font-size: 14px;
             outline: none;
-            transition: border-color 0.2s, box-shadow 0.2s;
+            transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
         }
-        .input-field:focus {
-            border-color: #1E90FF;
-            box-shadow: 0 0 0 3px rgba(30,144,255,0.15);
+        .pill-input:focus {
+            background: rgba(255, 255, 255, 0.34);
+            border-color: rgba(255, 255, 255, 0.65);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
         }
-        .input-field::placeholder { color: rgba(255,255,255,0.3); }
-        /* Fix Chrome Autofill */
+        .pill-input::placeholder {
+            color: rgba(255, 255, 255, 0.78);
+            font-weight: 400;
+        }
         input:-webkit-autofill,
         input:-webkit-autofill:hover,
         input:-webkit-autofill:focus,
         input:-webkit-autofill:active {
-            -webkit-box-shadow: 0 0 0 30px #0a0d14 inset !important;
-            -webkit-text-fill-color: white !important;
+            -webkit-box-shadow: 0 0 0 30px #3a3a3d inset !important;
+            -webkit-text-fill-color: #ffffff !important;
+            border-radius: 9999px;
         }
-        .field-label {
-            display: block;
-            font-size: 11px;
+        .pill-btn {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.34);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 9999px;
+            padding: 13px 22px;
+            color: #ffffff;
+            font-size: 14px;
             font-weight: 600;
-            color: rgba(255,255,255,0.5);
+            letter-spacing: 0.06em;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
-            margin-bottom: 8px;
+            transition: background 0.2s, transform 0.15s;
+        }
+        .pill-btn:hover {
+            background: rgba(255, 255, 255, 0.45);
+        }
+        .pill-btn:active {
+            transform: scale(0.99);
         }
     </style>
-
-    <!-- GSAP & Custom Animations -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js?v=4"></script>
     <link rel="stylesheet" href="../assets/css/animations.css">
     <link rel="icon" type="image/svg+xml" href="../assets/img/logo.svg" />
 </head>
-<body class="bg-cyber-900 text-gray-200 h-screen w-full flex items-center justify-center relative overflow-hidden">
-    
-    <!-- Background Elements -->
-    <div class="absolute inset-0 bg-grid z-0 opacity-40"></div>
-    <div id="particles-container" class="absolute inset-0 z-0 overflow-hidden pointer-events-none"></div>
-    
-    <!-- Moving cyber orbs -->
-    <div class="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-cyber-primary rounded-full blur-[150px] opacity-20 z-0 pointer-events-none"></div>
-    <div class="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] bg-cyber-accent rounded-full blur-[150px] opacity-20 z-0 pointer-events-none"></div>
-    
-    <!-- Login Container -->
-    <div class="glass-panel p-10 rounded-[30px] shadow-[0_20px_50px_rgba(0,0,0,0.5)] w-full max-w-md z-10 relative border border-white/5 transition-all duration-500 hover:shadow-[0_20px_50px_rgba(30,144,255,0.15)] group mx-4">
-        
-        <div class="text-center mb-8">
-            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-transparent mb-4">
-                <img src="../assets/img/logo-transparent.png" alt="SHA Logo" class="w-20 h-20 object-contain drop-shadow-[0_0_15px_rgba(59,130,246,0.5)]">
-            </div>
-            <h1 class="font-display font-bold text-white tracking-tight text-4xl">SHA Core</h1>
-            <p class="text-gray-400 mt-2 text-sm font-sans tracking-wide">Enterprise Phishing Intelligence</p>
+<body class="min-h-screen w-full bg-black text-white flex flex-col justify-between relative overflow-x-hidden select-none">
+
+    <!-- Subtle monochrome ambient background -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[520px] h-[520px] rounded-full bg-white/[0.03] blur-[140px]"></div>
+        <div class="absolute -bottom-40 right-1/4 w-[420px] h-[420px] rounded-full bg-white/[0.02] blur-[140px]"></div>
+    </div>
+
+    <!-- Minimal top bar matching reference -->
+    <header class="relative z-10 w-full max-w-6xl mx-auto px-6 pt-6 flex items-center justify-between text-[11px] tracking-[0.14em] uppercase text-white/60">
+        <div class="flex items-center gap-2">
+            <img src="../assets/img/logo.svg" alt="SHA" class="w-4 h-4 object-contain opacity-85" />
+            <span>SHA.THREAT</span>
         </div>
+        <div class="flex items-center gap-6">
+            <span class="text-white/90">SIGN IN / REGISTER</span>
+            <a href="../index.html" class="hover:text-white transition-colors">HOME</a>
+        </div>
+    </header>
 
-        <form id="authForm" class="space-y-5">
-            
-            <div id="usernameField" class="hidden">
-                <label class="field-label">Username</label>
-                <div class="relative">
-                    <i class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
-                    <input type="text" id="username" class="input-field" placeholder="admin">
+    <!-- Main centered card -->
+    <main class="relative z-10 flex-1 flex items-center justify-center px-4 py-8">
+        <div class="login-card w-full max-w-[420px] rounded-[28px] px-8 py-9 sm:px-10 sm:py-10">
+
+            <!-- Card top row: Brand + quick icons -->
+            <div class="flex items-center justify-between mb-9">
+                <div class="flex items-center gap-2">
+                    <img src="../assets/img/logo.svg" alt="SHA Logo" class="w-5 h-5 object-contain" />
+                    <span class="font-display font-bold text-sm tracking-tight text-white">SHA.</span>
+                </div>
+                <div class="flex items-center gap-3.5 text-white/75 text-sm">
+                    <i class="fa-brands fa-google hover:text-white transition-colors" title="Google Sign-In"></i>
+                    <i class="fa-brands fa-github hover:text-white transition-colors" title="GitHub Sign-In"></i>
+                    <i class="fa-brands fa-microsoft hover:text-white transition-colors" title="Microsoft Sign-In"></i>
                 </div>
             </div>
 
-            <div>
-                <label class="field-label">Email Address</label>
-                <div class="relative">
-                    <i class="fa-solid fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
-                    <input type="email" id="email" required class="input-field" placeholder="admin@sha.local">
-                </div>
+            <!-- Heading -->
+            <div class="mb-7">
+                <h1 class="font-display text-[26px] font-bold tracking-tight text-white leading-tight">Welcome back,</h1>
+                <p class="text-xs text-white/65 mt-1">please enter your details.</p>
             </div>
 
-            <div>
-                <div class="flex justify-between items-center mb-2">
-                    <label class="field-label" style="margin-bottom:0">Password</label>
-                    <a href="#" class="text-xs text-blue-400 hover:text-blue-300 transition-colors">Forgot Password?</a>
+            <!-- Error Alert -->
+            <div id="errorMsg" class="hidden mb-4 px-4 py-2.5 rounded-full bg-red-500/15 border border-red-400/30 text-red-200 text-xs text-center"></div>
+
+            <!-- Form -->
+            <form id="loginForm" class="space-y-4">
+                <div id="nameField" class="hidden">
+                    <input type="text" id="fullName" class="pill-input" placeholder="Full Name" autocomplete="name">
                 </div>
+
+                <div>
+                    <input type="email" id="email" class="pill-input" placeholder="Email ID" required autocomplete="email">
+                </div>
+
                 <div class="relative">
-                    <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
-                    <input type="password" id="password" required class="input-field" placeholder="••••••••" style="padding-right:44px">
-                    <button type="button" id="togglePassword" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors">
+                    <input type="password" id="password" class="pill-input pr-11" placeholder="Password" required autocomplete="current-password">
+                    <button type="button" id="togglePassword" class="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors text-sm" aria-label="Toggle password visibility">
                         <i class="fa-regular fa-eye" id="togglePasswordIcon"></i>
                     </button>
                 </div>
-            </div>
 
-            <!-- Error Message -->
-            <div id="errorMessage" class="hidden bg-red-500/10 border border-red-500/50 text-red-400 text-sm px-4 py-3 rounded-lg">
-                <i class="fa-solid fa-circle-exclamation mr-2"></i><span id="errorText">Invalid credentials</span>
-            </div>
-
-            <button type="submit" id="submitBtn" class="w-full bg-cyber-primary hover:bg-cyber-glow text-white font-display font-semibold py-4 rounded-xl transition-all duration-300 shadow-[0_0_20px_rgba(30,144,255,0.4)] hover:shadow-[0_0_30px_rgba(87,199,255,0.8)] hover:-translate-y-1 flex justify-center items-center relative overflow-hidden group/btn">
-                Authenticate
-            </button>
-            
-            <div class="relative flex items-center justify-center mt-6">
-                <span class="absolute px-2 bg-[rgba(10,13,20,1)] text-sm text-gray-500 rounded-lg">OR</span>
-                <div class="w-full h-px bg-white/10"></div>
-            </div>
-
-            <div class="flex justify-center w-full mt-4">
-                <div id="g_id_onload"
-                     data-client_id="983126034676-qg1i11h3omuafked2nn6h6ts94js525b.apps.googleusercontent.com"
-                     data-callback="handleCredentialResponse"
-                     data-auto_prompt="false">
+                <div class="flex items-center justify-between text-xs text-white/80 px-1 pt-0.5">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="rememberMe" checked class="accent-white w-3.5 h-3.5 rounded-full cursor-pointer">
+                        <span>Remember Me</span>
+                    </label>
+                    <a href="#" class="hover:text-white transition-colors">Forgot Password?</a>
                 </div>
-                <div class="g_id_signin w-full"
-                     data-type="standard"
-                     data-size="large"
-                     data-theme="outline"
-                     data-text="sign_in_with"
-                     data-shape="rectangular"
-                     data-logo_alignment="left"
-                     data-width="360">
+
+                <div class="pt-2">
+                    <button type="submit" id="loginBtn" class="pill-btn flex items-center justify-center gap-2">
+                        <span id="loginBtnText">SIGN IN</span>
+                        <i id="loginSpinner" class="fa-solid fa-circle-notch fa-spin hidden"></i>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Sign up link -->
+            <div class="mt-4 text-xs text-white/75 px-1">
+                <p id="toggleModeText">
+                    Don't have an account? <a href="#" id="toggleModeBtn" class="text-white font-semibold hover:underline">Sign up</a>
+                </p>
+            </div>
+
+            <!-- OAuth Providers -->
+            <div class="mt-6 pt-5 border-t border-white/10 space-y-2.5">
+                <div class="flex justify-center w-full">
+                    <div id="g_id_onload"
+                         data-client_id="983126034676-qg1i11h3omuafked2nn6h6ts94js525b.apps.googleusercontent.com"
+                         data-callback="handleCredentialResponse"
+                         data-auto_prompt="false">
+                    </div>
+                    <div class="g_id_signin w-full"
+                         data-type="standard"
+                         data-size="large"
+                         data-theme="filled_black"
+                         data-text="sign_in_with"
+                         data-shape="pill"
+                         data-logo_alignment="left"
+                         data-width="340">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="githubLoginBtn"
+                            class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-medium transition-all">
+                        <i class="fa-brands fa-github text-sm"></i>
+                        <span>GitHub</span>
+                    </button>
+                    <button type="button" id="microsoftLoginBtn"
+                            class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-medium transition-all">
+                        <i class="fa-brands fa-microsoft text-sm"></i>
+                        <span>Microsoft</span>
+                    </button>
                 </div>
             </div>
-            <div class="flex flex-col gap-3 w-full mt-3">
-                <button type="button" id="githubLoginBtn"
-                        class="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded bg-white/5 hover:bg-white/10 border border-white/15 text-gray-200 text-sm font-medium transition-all">
-                    <i class="fa-brands fa-github text-lg"></i>
-                    <span>Sign in with GitHub</span>
-                </button>
-                <button type="button" id="microsoftLoginBtn"
-                        class="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded bg-white/5 hover:bg-white/10 border border-white/15 text-gray-200 text-sm font-medium transition-all">
-                    <i class="fa-brands fa-microsoft text-lg text-sky-400"></i>
-                    <span>Sign in with Microsoft</span>
-                </button>
-            </div>
-        </form>
-
-        <div class="mt-8 text-center text-sm text-gray-400">
-            <p id="toggleModeText">
-                New operative? <a href="#" id="toggleModeBtn" class="text-cyber-glow font-semibold hover:text-white transition-colors">Request Access</a>
-            </p>
         </div>
-    </div>
+    </main>
+
+    <!-- Minimal bottom bar -->
+    <footer class="relative z-10 w-full max-w-6xl mx-auto px-6 pb-6 flex items-center justify-between text-[11px] text-white/40">
+        <span>SHA Phishing Detection</span>
+        <div class="flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-white/30"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-white/30"></span>
+        </div>
+        <span>Zero-Trust Auth</span>
+    </footer>
 
     <script src="../assets/js/aegis_api.js?v=5"></script>
     <script src="../assets/js/auth.js?v=4"></script>
@@ -201,7 +224,6 @@
     <script>
         sessionStorage.removeItem('sha_post_login_intro_seen');
         document.addEventListener('DOMContentLoaded', () => {
-            // Password toggle
             const toggleBtn = document.getElementById('togglePassword');
             const passwordInput = document.getElementById('password');
             const toggleIcon = document.getElementById('togglePasswordIcon');
