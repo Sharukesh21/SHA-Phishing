@@ -126,18 +126,13 @@
 
             <!-- OAuth Providers -->
             <div class="space-y-2.5">
-                <div class="relative w-full">
-                    <button type="button"
-                            class="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-[10px] bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 text-white/90 text-xs font-medium transition-all pointer-events-none">
-                        <i class="fa-brands fa-google text-sm"></i>
-                        <span>Continue with Google</span>
-                    </button>
+                <div class="flex justify-center w-full">
                     <div id="g_id_onload"
                          data-client_id="983126034676-qg1i11h3omuafked2nn6h6ts94js525b.apps.googleusercontent.com"
                          data-callback="handleCredentialResponse"
                          data-auto_prompt="false">
                     </div>
-                    <div class="g_id_signin absolute inset-0 opacity-0 overflow-hidden cursor-pointer"
+                    <div class="g_id_signin w-full"
                          data-type="standard"
                          data-size="large"
                          data-theme="filled_black"
@@ -146,19 +141,6 @@
                          data-logo_alignment="center"
                          data-width="326">
                     </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2.5">
-                    <button type="button" id="githubLoginBtn"
-                            class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-[10px] bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 text-white/85 text-xs font-medium transition-all">
-                        <i class="fa-brands fa-github text-sm"></i>
-                        <span>GitHub</span>
-                    </button>
-                    <button type="button" id="microsoftLoginBtn"
-                            class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-[10px] bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 text-white/85 text-xs font-medium transition-all">
-                        <i class="fa-brands fa-microsoft text-sm"></i>
-                        <span>Microsoft</span>
-                    </button>
                 </div>
             </div>
 
